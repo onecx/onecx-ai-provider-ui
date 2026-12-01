@@ -246,6 +246,19 @@ describe('AgentToolRulesComponent', () => {
 
       expect(component.rows).toHaveLength(0)
     })
+
+    it('ignores a stale error when toolId changed while request was in flight', () => {
+      component.agentId = 'agent-1'
+      component.toolId = 'tool-1'
+      const subject = new Subject<unknown>()
+      toolService.getDiscoveredTools.mockReturnValue(subject.asObservable() as any)
+
+      component.refresh()
+      component.toolId = 'tool-2'
+      subject.error(new Error('network'))
+
+      expect(component.discoveryError).toBe(false)
+    })
   })
 
   describe('onPermissionChange', () => {
