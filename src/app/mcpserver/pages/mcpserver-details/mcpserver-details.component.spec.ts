@@ -388,6 +388,26 @@ describe('MCPServerDetailsComponent', () => {
     expect(appId?.valid).toBe(true)
   })
 
+  it('should clear the app when the product is changed to a different one', () => {
+    const details = { ...createBaseDetails(), external: false, productName: 'onecx-crm', appId: 'crm-app' }
+    store.overrideSelector(selectMCPServerDetailsViewModel, {
+      ...baseMCPServerDetailsViewModel,
+      details
+    })
+    store.refreshState()
+    fixture.detectChanges()
+    store.overrideSelector(selectMCPServerDetailsViewModel, {
+      ...baseMCPServerDetailsViewModel,
+      details,
+      editMode: true
+    })
+    store.refreshState()
+    fixture.detectChanges()
+
+    component.formGroup.get('productName')?.setValue('onecx-portal')
+    expect(component.formGroup.get('appId')?.value).toBeNull()
+  })
+
   it('should not offer the deprecated allow execution policy', () => {
     expect(component.executionPolicyOptions).toEqual([
       ExecutionPolicy.AlwaysAsk,

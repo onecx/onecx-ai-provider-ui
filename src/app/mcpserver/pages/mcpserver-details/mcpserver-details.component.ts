@@ -137,6 +137,7 @@ export class MCPServerDetailsComponent implements OnInit {
   hasAPIKeyPermission = false
   applications: ApplicationInfo[] = []
   products: string[] = []
+  private loadedProductName: string | null = null
   productSuggestions: string[] = []
   appSuggestions: string[] = []
 
@@ -165,6 +166,16 @@ export class MCPServerDetailsComponent implements OnInit {
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((external) => this.onServerTypeChanged(external))
 
+    // A different product invalidates the chosen app; loading the saved product must keep its appId
+    this.formGroup
+      .get('productName')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((productName) => {
+        if (productName !== this.loadedProductName) {
+          this.formGroup.get('appId')?.setValue(null)
+        }
+      })
+
     this.applicationService
       .getApplications()
       .pipe(
@@ -178,6 +189,7 @@ export class MCPServerDetailsComponent implements OnInit {
 
     this.viewModel$.subscribe((vm) => {
       if (!vm.editMode) {
+        this.loadedProductName = vm.details?.productName ?? null
         this.formGroup.patchValue({
           apiKey: vm.details?.apiKey,
           name: vm.details?.name,
@@ -252,11 +264,6 @@ export class MCPServerDetailsComponent implements OnInit {
     }
     productName?.updateValueAndValidity({ emitEvent: false })
     appId?.updateValueAndValidity({ emitEvent: false })
-  }
-
-  onProductSelected() {
-    // Clear appId when product is selected from the dropdown so a stale product/app pair cannot be saved
-    this.formGroup.get('appId')?.setValue(null)
   }
 
   cancel() {
