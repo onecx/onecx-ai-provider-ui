@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common'
 import { Component, Input, OnChanges } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { finalize, forkJoin, Observable, of, tap } from 'rxjs'
+import { finalize, forkJoin, Observable, of, tap, throwError } from 'rxjs'
 import { ButtonModule } from 'primeng/button'
 import { CheckboxModule } from 'primeng/checkbox'
 import { ConfirmDialogModule } from 'primeng/confirmdialog'
@@ -63,6 +63,7 @@ export class AgentToolRulesComponent implements OnChanges {
   bulkPermission: ToolPermission | null = null
   bulkSaving = false
   loading = false
+  private refreshSeq = 0
   discoveryError = false
 
   readonly permissionOptions = [
@@ -93,15 +94,25 @@ export class AgentToolRulesComponent implements OnChanges {
     this.discoveryError = false
     this.selectedRows = []
     this.bulkPermission = null
-    // Capture the toolId at request time so a stale response from a previous
-    // tool can be discarded if toolId changed while the request was in flight.
+    // Capture the scope and a request sequence number so a stale response from a
+    // previous tool or agent, or from an earlier refresh, is discarded.
+    const requestedAgentId = this.agentId
     const requestedToolId = this.toolId
+    const requestSeq = ++this.refreshSeq
+    const isStale = () =>
+      requestSeq !== this.refreshSeq || requestedAgentId !== this.agentId || requestedToolId !== this.toolId
     this.toolService
       .getDiscoveredTools(this.toolId, this.agentId)
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          if (requestSeq === this.refreshSeq) {
+            this.loading = false
+          }
+        })
+      )
       .subscribe({
         next: (result) => {
-          if (requestedToolId !== this.toolId) {
+          if (isStale()) {
             return
           }
           this.rows = (result.tools ?? []).map((tool) => ({
@@ -118,7 +129,7 @@ export class AgentToolRulesComponent implements OnChanges {
           }))
         },
         error: () => {
-          if (requestedToolId !== this.toolId) {
+          if (isStale()) {
             return
           }
           this.discoveryError = true
@@ -208,6 +219,8 @@ export class AgentToolRulesComponent implements OnChanges {
             row.dirty = false
             row.saving = false
           })
+          // A partial bulk save may have persisted some rows, so resync from the server.
+          this.refresh()
           this.messageService.error({ summaryKey: 'TOOL_RULES.ERROR.BULK' })
         }
       })
@@ -216,6 +229,11 @@ export class AgentToolRulesComponent implements OnChanges {
   private saveRows(rows: AgentToolRuleRow[]): Observable<unknown[]> {
     if (!this.agentId || !this.toolId) {
       return of([])
+    }
+
+    // Fail closed: a row with an existing rule but no id cannot be updated and must not be dropped silently.
+    if (rows.some((row) => row.existingRule && !row.existingRule.id)) {
+      return throwError(() => new Error('Existing tool rule has no id'))
     }
 
     const requests: Observable<unknown>[] = []

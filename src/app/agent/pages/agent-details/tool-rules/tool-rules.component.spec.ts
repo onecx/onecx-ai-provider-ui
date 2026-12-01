@@ -259,6 +259,43 @@ describe('AgentToolRulesComponent', () => {
 
       expect(component.discoveryError).toBe(false)
     })
+
+    it('discards a stale response when agentId changed while request was in flight', () => {
+      component.agentId = 'agent-1'
+      component.toolId = 'tool-1'
+      const subject = new Subject<unknown>()
+      toolService.getDiscoveredTools.mockReturnValue(subject.asObservable() as any)
+
+      component.refresh()
+      component.agentId = 'agent-2'
+      subject.next({ tools: [{ name: 'stale_tool', autoDangerLevel: DangerLevel.Safe, orphaned: false }] })
+
+      expect(component.rows).toHaveLength(0)
+    })
+
+    it('discards the response of a superseded refresh and keeps loading until the latest one completes', () => {
+      component.agentId = 'agent-1'
+      component.toolId = 'tool-1'
+      const first = new Subject<unknown>()
+      const second = new Subject<unknown>()
+      toolService.getDiscoveredTools
+        .mockReturnValueOnce(first.asObservable() as any)
+        .mockReturnValueOnce(second.asObservable() as any)
+
+      component.refresh()
+      component.refresh()
+      first.next({ tools: [{ name: 'old_tool', autoDangerLevel: DangerLevel.Safe, orphaned: false }] })
+      first.complete()
+
+      expect(component.rows).toHaveLength(0)
+      expect(component.loading).toBe(true)
+
+      second.next({ tools: [{ name: 'new_tool', autoDangerLevel: DangerLevel.Safe, orphaned: false }] })
+      second.complete()
+
+      expect(component.rows.map((r) => r.name)).toEqual(['new_tool'])
+      expect(component.loading).toBe(false)
+    })
   })
 
   describe('onPermissionChange', () => {
@@ -348,6 +385,7 @@ describe('AgentToolRulesComponent', () => {
     it('clears row saving state when a bulk save fails and shows a message', () => {
       component.agentId = 'agent-1'
       component.toolId = 'tool-1'
+      toolService.getDiscoveredTools.mockReturnValue(of({ tools: [] }) as any)
       agentService.updateAgentMcpToolRule.mockReturnValue(throwError(() => new Error('fail')) as any)
       const row = {
         name: 'existing',
@@ -372,6 +410,7 @@ describe('AgentToolRulesComponent', () => {
     it('reverts each row to its previous allowed value on bulk failure', () => {
       component.agentId = 'agent-1'
       component.toolId = 'tool-1'
+      toolService.getDiscoveredTools.mockReturnValue(of({ tools: [] }) as any)
       agentService.updateAgentMcpToolRule.mockReturnValue(throwError(() => new Error('fail')) as any)
       agentService.createAgentMcpToolRule.mockReturnValue(throwError(() => new Error('fail')) as any)
       const existingRow = {
@@ -398,6 +437,51 @@ describe('AgentToolRulesComponent', () => {
       expect(newRow.allowed).toBe(ToolPermission.Deny)
       expect(existingRow.dirty).toBe(false)
       expect(newRow.dirty).toBe(false)
+    })
+
+    it('resyncs from the server after a bulk failure', () => {
+      component.agentId = 'agent-1'
+      component.toolId = 'tool-1'
+      toolService.getDiscoveredTools.mockReturnValue(of({ tools: [] }) as any)
+      agentService.updateAgentMcpToolRule.mockReturnValue(throwError(() => new Error('fail')) as any)
+      const row = {
+        name: 'existing',
+        allowed: ToolPermission.Allow,
+        existingRule: { id: 'rule-1', modificationCount: 0, allowed: ToolPermission.Allow },
+        orphaned: false,
+        dirty: false,
+        saving: false
+      }
+      component.selectedRows = [row]
+      component.bulkPermission = ToolPermission.AlwaysAsk
+
+      component.applyBulkPermission()
+
+      expect(toolService.getDiscoveredTools).toHaveBeenCalledWith('tool-1', 'agent-1')
+    })
+
+    it('fails closed without any request when an existing rule has no id', () => {
+      component.agentId = 'agent-1'
+      component.toolId = 'tool-1'
+      toolService.getDiscoveredTools.mockReturnValue(of({ tools: [] }) as any)
+      const row = {
+        name: 'orphan-rule',
+        allowed: ToolPermission.Allow,
+        existingRule: { id: undefined, modificationCount: 0, allowed: ToolPermission.Allow },
+        orphaned: false,
+        dirty: false,
+        saving: false
+      }
+      component.selectedRows = [row]
+      component.bulkPermission = ToolPermission.AlwaysAsk
+
+      component.applyBulkPermission()
+
+      expect(agentService.createAgentMcpToolRule).not.toHaveBeenCalled()
+      expect(agentService.updateAgentMcpToolRule).not.toHaveBeenCalled()
+      expect(row.saving).toBe(false)
+      expect(row.allowed).toBe(ToolPermission.Allow)
+      expect(messageService.error).toHaveBeenCalledWith({ summaryKey: 'TOOL_RULES.ERROR.BULK' })
     })
   })
 

@@ -610,7 +610,7 @@
     "DENY": "Deny",
     "ALWAYS_ASK": "Always Ask",
     "ORPHANED": "Orphaned",
-    "NO_REQUIRED_PERMISSION": "Not gated",
+    "NO_REQUIRED_PERMISSION": "None published",
     "ORPHANED_TOOLTIP": "This tool is no longer exposed by the MCP server",
     "EMPTY": "No tools discovered",
     "DISCOVERY_ERROR": "Tool discovery failed. Check the MCP server connection.",
