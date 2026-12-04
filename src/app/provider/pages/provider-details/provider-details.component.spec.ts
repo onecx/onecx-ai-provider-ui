@@ -20,7 +20,7 @@ import { selectProviderDetailsViewModel } from './provider-details.selectors'
 import { ProviderDetailsViewModel } from './provider-details.viewmodel'
 import { ProviderSearchActions } from '../provider-search/provider-search.actions'
 import { ProviderDetailsActions } from './provider-details.actions'
-import { Model } from 'src/app/shared/generated'
+import { Model, ProviderType, AuthMode } from 'src/app/shared/generated'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 describe('ProviderDetailsComponent', () => {
@@ -53,7 +53,6 @@ describe('ProviderDetailsComponent', () => {
   let component: ProviderDetailsComponent
   let fixture: ComponentFixture<ProviderDetailsComponent>
   let store: MockStore<Store>
-  let breadcrumbService: BreadcrumbService
   let ProviderDetails: ProviderDetailsHarness
 
   const mockActivatedRoute = {
@@ -67,8 +66,8 @@ describe('ProviderDetailsComponent', () => {
       name: 'Test name',
       description: 'Test description',
       llmUrl: 'Test llmUrl',
-      type: 'OPENAI',
-      authMode: 'API_KEY',
+      type: ProviderType.Openai,
+      authMode: AuthMode.ApiKey,
       apiKey: 'TestAPIKey'
     } as any,
     models: [],
@@ -119,7 +118,6 @@ describe('ProviderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(ProviderDetailsComponent)
     component = fixture.componentInstance
-    breadcrumbService = TestBed.inject(BreadcrumbService)
     fixture.detectChanges()
     ProviderDetails = await TestbedHarnessEnvironment.harnessForFixture(fixture, ProviderDetailsHarness)
   })
@@ -202,8 +200,8 @@ describe('ProviderDetailsComponent', () => {
         name: 'Test name',
         description: 'Test description',
         llmUrl: 'Test llmUrl',
-        type: 'OPENAI',
-        authMode: 'API_KEY',
+        type: ProviderType.Openai,
+        authMode: AuthMode.ApiKey,
         apiKey: 'TestAPIKey'
       })
     })
@@ -336,8 +334,8 @@ describe('ProviderDetailsComponent', () => {
         name: 'Provider One',
         description: 'Desc',
         llmUrl: 'http://llm',
-        type: 'OPENAI',
-        authMode: 'API_KEY',
+        type: ProviderType.Openai,
+        authMode: AuthMode.ApiKey,
         apiKey: 'secret'
       })
 
@@ -511,7 +509,7 @@ describe('ProviderDetailsComponent', () => {
 
     it('should not throw when apiKey control is missing during async permission deny', fakeAsync(() => {
       jest.spyOn(component['user'], 'hasPermission').mockReturnValue(Promise.resolve(false))
-      component.formGroup.removeControl('apiKey')
+      ;(component.formGroup as any).removeControl('apiKey')
 
       expect(() => {
         component.toggleEditMode(true)
@@ -522,8 +520,8 @@ describe('ProviderDetailsComponent', () => {
 
   describe('apiKey control safety', () => {
     it('should safely call disable on apiKey control if it exists', () => {
-      const userMock = { hasPermission: () => false }
-      const component = new ProviderDetailsComponent(store, breadcrumbService, userMock as any)
+      const component = TestBed.createComponent(ProviderDetailsComponent).componentInstance
+      jest.spyOn(component['user'], 'hasPermission').mockReturnValue(false as unknown as Promise<boolean>)
       const apiKeyControl = component.formGroup.get('apiKey')
       const disableSpy = apiKeyControl ? jest.spyOn(apiKeyControl, 'disable') : jest.fn()
       component.toggleEditMode(true)
@@ -531,9 +529,8 @@ describe('ProviderDetailsComponent', () => {
     })
 
     it('should not throw if apiKey control does not exist', () => {
-      const userMock = { hasPermission: () => false }
-      const component = new ProviderDetailsComponent(store, breadcrumbService, userMock as any)
-      component.formGroup.removeControl('apiKey')
+      const component = TestBed.createComponent(ProviderDetailsComponent).componentInstance
+      ;(component.formGroup as any).removeControl('apiKey')
       expect(() => component.toggleEditMode(true)).not.toThrow()
     })
   })

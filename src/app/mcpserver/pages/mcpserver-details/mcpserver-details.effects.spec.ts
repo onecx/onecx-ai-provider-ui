@@ -131,16 +131,7 @@ describe('MCPServerDetailsEffects', () => {
 
     // Instead of letting Angular DI try to resolve the @SkipSelf() ActivatedRoute (which has no parent injector in TestBed),
     // construct the effect instance manually and pass the desired route object as the "parent".
-    const { Actions } = await import('@ngrx/effects')
-    const ngrxActions = new Actions(actions$)
-    effects = new MCPServerDetailsEffects(
-      ngrxActions,
-      mcpService,
-      router,
-      TestBed.inject(MockStore),
-      mockMessageService as any,
-      portalDialogService
-    )
+    effects = TestBed.inject(MCPServerDetailsEffects)
     store = TestBed.inject(MockStore)
   })
 

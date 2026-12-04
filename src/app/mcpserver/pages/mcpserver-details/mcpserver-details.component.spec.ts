@@ -15,7 +15,7 @@ import { provideUserServiceMock } from '@onecx/angular-integration-interface/moc
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
 
-import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
+import { AuthMode, ExecutionPolicy, Tool } from 'src/app/shared/generated'
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { MCPServerDetailsComponent } from './mcpserver-details.component'
 import { MCPServerDetailsHarness } from './mcpserver-details.harness'
@@ -219,7 +219,7 @@ describe('MCPServerDetailsComponent', () => {
     const actions = await firstValueFrom(component.headerActions$)
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.EDIT')?.actionCallback?.()
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.CANCEL')?.actionCallback?.()
-    const details = component.formGroup.value
+    const details = component.formGroup.value as Tool
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.SAVE')?.actionCallback?.()
 
     expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.editButtonClicked())

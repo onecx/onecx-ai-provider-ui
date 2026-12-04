@@ -1,4 +1,10 @@
+import { provideHttpClient } from '@angular/common/http'
+import { TestBed } from '@angular/core/testing'
+import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import {
   AgentService,
@@ -8,7 +14,6 @@ import {
   ToolPermission,
   ToolService
 } from 'src/app/shared/generated'
-
 import { AgentToolRulesComponent } from './tool-rules.component'
 
 describe('AgentToolRulesComponent', () => {
@@ -16,7 +21,7 @@ describe('AgentToolRulesComponent', () => {
   let toolService: jest.Mocked<ToolService>
   let agentService: jest.Mocked<AgentService>
 
-  beforeEach(() => {
+  beforeEach(async () => {
     toolService = {
       getDiscoveredTools: jest.fn()
     } as unknown as jest.Mocked<ToolService>
@@ -25,7 +30,24 @@ describe('AgentToolRulesComponent', () => {
       updateAgentMcpToolRule: jest.fn(),
       deleteAgentMcpToolRule: jest.fn()
     } as unknown as jest.Mocked<AgentService>
-    component = new AgentToolRulesComponent(toolService, agentService)
+    await TestBed.configureTestingModule({
+      imports: [AgentToolRulesComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ToolService, useValue: toolService },
+        { provide: AgentService, useValue: agentService },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
+      ]
+    }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
+    component = TestBed.createComponent(AgentToolRulesComponent).componentInstance
+    Object.assign(component as object, { toolService, agentService })
   })
 
   describe('ngOnChanges', () => {

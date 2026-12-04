@@ -126,10 +126,10 @@ describe('AgentSearchComponent', () => {
     }).compileComponents()
   })
 
-  const translate = TestBed.inject(TranslateService)
-  translate.setFallbackLang('en')
-
   beforeEach(async () => {
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
+
     const userService = TestBed.inject(UserServiceMock)
     userService.permissionsTopic$.publish([
       'AGENT#CREATE',

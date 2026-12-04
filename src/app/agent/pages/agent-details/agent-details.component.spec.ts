@@ -2,32 +2,21 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { FormGroup, ReactiveFormsModule } from '@angular/forms'
+import { FormGroup } from '@angular/forms'
 import { By } from '@angular/platform-browser'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { of, firstValueFrom } from 'rxjs'
 
 import { PrimeIcons } from 'primeng/api'
-import { AutoCompleteModule } from 'primeng/autocomplete'
-import { ButtonModule } from 'primeng/button'
-import { MultiSelectModule } from 'primeng/multiselect'
-import { SelectModule } from 'primeng/select'
-import { TabsModule } from 'primeng/tabs'
 
-import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock, UserServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
-import {
-  HAS_PERMISSION_CHECKER,
-  PermissionService,
-  PortalPageComponent,
-  TranslationConnectionService
-} from '@onecx/angular-utils'
+import { HAS_PERMISSION_CHECKER, PermissionService, TranslationConnectionService } from '@onecx/angular-utils'
 
 import { AgentFilterKeyEnum, AgentConfigurationVersion, AgentGroupService, AgentStatus } from 'src/app/shared/generated'
 import { agentDetailsActions } from './agent-details.actions'
@@ -125,18 +114,7 @@ describe('AgentDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AgentDetailsComponent,
-        AngularAcceleratorModule,
-        PortalPageComponent,
-        LetDirective,
-        SelectModule,
-        MultiSelectModule,
-        AutoCompleteModule,
-        ButtonModule,
-        ReactiveFormsModule,
-        TabsModule
-      ],
+      imports: [AgentDetailsComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -619,7 +597,7 @@ describe('AgentDetailsComponent', () => {
     fixture.detectChanges()
 
     const toolRulesSelector = fixture.debugElement.query(By.css('#agent_detail_tool_rules_tool'))
-    expect(toolRulesSelector.componentInstance.disabled).toBe(false)
+    expect(toolRulesSelector.nativeElement.hasAttribute('disabled')).toBe(false)
   })
 
   it('should disable detail textareas when editMode is false', () => {

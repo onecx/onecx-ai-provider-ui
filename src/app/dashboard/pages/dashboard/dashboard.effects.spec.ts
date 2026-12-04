@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { provideMockActions } from '@ngrx/effects/testing'
 import { Action } from '@ngrx/store'
 import { provideMockStore } from '@ngrx/store/testing'
@@ -29,6 +29,7 @@ describe('DashboardEffects', () => {
         DashboardEffects,
         provideMockStore(),
         provideMockActions(() => actions$),
+        { provide: ActivatedRoute, useValue: {} },
         { provide: Router, useValue: {} },
         { provide: PortalMessageService, useValue: messageService }
       ]
