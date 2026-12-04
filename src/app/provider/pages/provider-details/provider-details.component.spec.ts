@@ -1,18 +1,15 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { ReactiveFormsModule } from '@angular/forms'
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom } from 'rxjs'
 
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
-import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
 
@@ -24,13 +21,12 @@ import { ProviderDetailsViewModel } from './provider-details.viewmodel'
 import { ProviderSearchActions } from '../provider-search/provider-search.actions'
 import { ProviderDetailsActions } from './provider-details.actions'
 import { Model } from 'src/app/shared/generated'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 describe('ProviderDetailsComponent', () => {
   const origAddEventListener = window.addEventListener
   const origPostMessage = window.postMessage
 
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  /* eslint-disable @typescript-eslint/no-empty-function */
   let listeners: any[] = []
   window.addEventListener = (_type: any, listener: any) => {
     listeners.push(listener)
@@ -44,14 +40,11 @@ describe('ProviderDetailsComponent', () => {
     for (const listener of listeners) {
       listener({
         data: m,
-        stopImmediatePropagation: () => {},
-        stopPropagation: () => {}
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     }
   }
-  /* eslint-enable @typescript-eslint/no-explicit-any */
-  /* eslint-enable @typescript-eslint/no-empty-function */
-
   afterAll(() => {
     window.addEventListener = origAddEventListener
     window.postMessage = origPostMessage
@@ -88,18 +81,13 @@ describe('ProviderDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        LetDirective,
-        ProviderDetailsComponent,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ProviderDetailsComponent],
       providers: [
         ...providePermissionService(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { Provider: { details: initialState } }
         }),
@@ -114,6 +102,9 @@ describe('ProviderDetailsComponent', () => {
         }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {

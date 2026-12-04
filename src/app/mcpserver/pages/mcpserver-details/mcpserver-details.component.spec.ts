@@ -1,25 +1,21 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { PrimeIcons } from 'primeng/api'
 import { of, firstValueFrom } from 'rxjs'
 
-import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
-import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
 import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
-import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
+import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
 
+import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { MCPServerDetailsComponent } from './mcpserver-details.component'
 import { MCPServerDetailsHarness } from './mcpserver-details.harness'
@@ -41,14 +37,11 @@ describe('MCPServerDetailsComponent', () => {
   }
 
   window.postMessage = (m: any) => {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     listeners.forEach((l) =>
       l({
         data: m,
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        stopImmediatePropagation: () => {},
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        stopPropagation: () => {}
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     )
   }
@@ -90,22 +83,15 @@ describe('MCPServerDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        LetDirective,
-        FormsModule,
-        BrowserAnimationsModule,
-        MCPServerDetailsComponent,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [MCPServerDetailsComponent],
       providers: [
         ...providePermissionService(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { mcpserver: { details: initialState } }
         }),

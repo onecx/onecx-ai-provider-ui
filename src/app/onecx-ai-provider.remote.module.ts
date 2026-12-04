@@ -72,7 +72,7 @@ effectProvidersForWorkaround.forEach((p) => (p.ɵprov.providedIn = null))
   ]
 })
 export class OneCXAiProviderModule implements DoBootstrap {
-  constructor(private readonly injector: Injector) {}
+  private readonly injector = inject(Injector)
 
   ngDoBootstrap(): void {
     createAppEntrypoint(AppEntrypointComponent, 'onecx-ai-provider-ui-webcomponent', this.injector)

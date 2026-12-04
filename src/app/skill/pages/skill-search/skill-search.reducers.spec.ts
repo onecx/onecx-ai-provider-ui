@@ -9,7 +9,7 @@ import {
 } from '@onecx/angular-accelerator'
 
 import { skillSearchActions } from './skill-search.actions'
-import { SkillSearchCriteria, skillSearchCriteriasSchema } from './skill-search.parameters'
+import { skillSearchCriteriasSchema } from './skill-search.parameters'
 import * as reducers from './skill-search.reducers'
 
 // ACTION S11: Change test data in the whole document

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http'
-import { Injectable } from '@angular/core'
+import { Injectable, inject } from '@angular/core'
 import { Router } from '@angular/router'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 import { concatLatestFrom } from '@ngrx/operators'
@@ -44,15 +44,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 @Injectable()
 export class ProviderDetailsEffects {
-  constructor(
-    private readonly actions$: Actions,
-    private readonly providerService: ProviderService,
-    private readonly modelService: ModelService,
-    private readonly router: Router,
-    private readonly store: Store,
-    private readonly messageService: PortalMessageService,
-    private readonly portalDialogService: PortalDialogService
-  ) {}
+  private readonly actions$ = inject(Actions)
+  private readonly providerService = inject(ProviderService)
+  private readonly modelService = inject(ModelService)
+  private readonly router = inject(Router)
+  private readonly store = inject(Store)
+  private readonly messageService = inject(PortalMessageService)
+  private readonly portalDialogService = inject(PortalDialogService)
 
   navigatedToDetailsPage$ = createEffect(() => {
     return this.actions$.pipe(

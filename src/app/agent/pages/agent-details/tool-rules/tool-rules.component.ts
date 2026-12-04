@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common'
-import { Component, Input, OnChanges } from '@angular/core'
+import { Component, Input, OnChanges, inject } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslateModule } from '@ngx-translate/core'
 import { finalize, forkJoin, Observable, of, tap } from 'rxjs'
@@ -48,6 +48,9 @@ interface AgentToolRuleRow {
   templateUrl: './tool-rules.component.html'
 })
 export class AgentToolRulesComponent implements OnChanges {
+  private readonly toolService = inject(ToolService)
+  private readonly agentService = inject(AgentService)
+
   @Input() agentId?: string
   @Input() toolId?: string
 
@@ -63,11 +66,6 @@ export class AgentToolRulesComponent implements OnChanges {
     { label: 'TOOL_RULES.ALWAYS_ASK', value: ToolPermission.AlwaysAsk },
     { label: 'TOOL_RULES.ALWAYS_ALLOW', value: ToolPermission.AlwaysAllow }
   ]
-
-  constructor(
-    private readonly toolService: ToolService,
-    private readonly agentService: AgentService
-  ) {}
 
   ngOnChanges(): void {
     if (this.agentId && this.toolId) {

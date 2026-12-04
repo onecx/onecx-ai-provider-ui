@@ -1,4 +1,4 @@
-import { AfterViewInit, Directive, ElementRef, Input, OnChanges } from '@angular/core'
+import { AfterViewInit, Directive, ElementRef, Input, OnChanges, inject } from '@angular/core'
 
 // PrimeNG 19.1.4 does not forward host aria-describedby to its focusable combobox
 // and exposes neither ariaDescribedBy nor pt/passThrough inputs (only naming APIs).
@@ -10,9 +10,9 @@ import { AfterViewInit, Directive, ElementRef, Input, OnChanges } from '@angular
   standalone: true
 })
 export class PrimeSelectDescribedByDirective implements AfterViewInit, OnChanges {
-  @Input() appDescribedBy: string | null = null
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef)
 
-  constructor(private readonly element: ElementRef<HTMLElement>) {}
+  @Input() appDescribedBy: string | null = null
 
   ngAfterViewInit(): void {
     this.updateDescription()

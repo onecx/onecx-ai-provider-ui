@@ -1,4 +1,4 @@
-import { z, ZodTypeAny } from 'zod'
+import { z } from 'zod'
 import { ToolSearchCriteria as _MCPServerSearchCriteria } from 'src/app/shared/generated'
 
 export const mcpserverSearchCriteriasSchema = z.object({
@@ -7,6 +7,6 @@ export const mcpserverSearchCriteriasSchema = z.object({
   url: z.string().optional()
   // ACTION S2: Please define the members for your mcpserverSearchCriteriasSchema here
   // https://onecx.github.io/docs/nx-plugins/current/general/getting_started/search/configure-search-criteria.html#action-2
-} satisfies Partial<Record<keyof _MCPServerSearchCriteria, ZodTypeAny>>)
+} satisfies Partial<Record<keyof _MCPServerSearchCriteria, z.ZodType>>)
 
 export type MCPServerSearchCriteria = z.infer<typeof mcpserverSearchCriteriasSchema>

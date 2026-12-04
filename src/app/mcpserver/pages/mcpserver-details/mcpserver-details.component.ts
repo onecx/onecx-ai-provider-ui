@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
@@ -12,10 +12,11 @@ import { PasswordModule } from 'primeng/password'
 import { SelectModule } from 'primeng/select'
 
 import { Action, AngularAcceleratorModule, BreadcrumbService, ObjectDetailItem } from '@onecx/angular-accelerator'
-import { PortalPageComponent } from '@onecx/angular-utils'
 import { UserService } from '@onecx/angular-integration-interface'
-import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
+import { PortalPageComponent } from '@onecx/angular-utils'
 
+import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
+import { Tool } from 'src/app/shared/generated'
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { selectMCPServerDetailsViewModel } from './mcpserver-details.selectors'
 import { MCPServerDetailsViewModel } from './mcpserver-details.viewmodel'
@@ -39,6 +40,10 @@ import { MCPServerDetailsViewModel } from './mcpserver-details.viewmodel'
   styleUrls: ['./mcpserver-details.component.scss']
 })
 export class MCPServerDetailsComponent implements OnInit {
+  private readonly store = inject(Store)
+  private readonly breadcrumbService = inject(BreadcrumbService)
+  private readonly userService = inject(UserService)
+
   viewModel$: Observable<MCPServerDetailsViewModel> = this.store.select(selectMCPServerDetailsViewModel)
 
   headerLabels$: Observable<ObjectDetailItem[]> = this.viewModel$.pipe(
@@ -124,24 +129,19 @@ export class MCPServerDetailsComponent implements OnInit {
     })
   )
 
-  public formGroup: FormGroup
+  public formGroup = new FormGroup({
+    apiKey: new FormControl<string | null>(null, [Validators.maxLength(255)]),
+    name: new FormControl<string | null>(null, [Validators.required, Validators.maxLength(255)]),
+    description: new FormControl<string | null>(null, [Validators.required, Validators.maxLength(1024)]),
+    url: new FormControl<string | null>(null, [Validators.required, Validators.maxLength(2048)]),
+    authMode: new FormControl<AuthMode | null>(null),
+    executionPolicy: new FormControl<ExecutionPolicy | null>(null)
+  })
   readonly authModeOptions = Object.values(AuthMode)
   readonly executionPolicyOptions = Object.values(ExecutionPolicy).filter((policy) => policy !== ExecutionPolicy.Allow)
   hasAPIKeyPermission = false
 
-  constructor(
-    private readonly store: Store,
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly userService: UserService
-  ) {
-    this.formGroup = new FormGroup({
-      apiKey: new FormControl(null, [Validators.maxLength(255)]),
-      name: new FormControl(null, [Validators.required, Validators.maxLength(255)]),
-      description: new FormControl(null, [Validators.required, Validators.maxLength(1024)]),
-      url: new FormControl(null, [Validators.required, Validators.maxLength(2048)]),
-      authMode: new FormControl<AuthMode | null>(null),
-      executionPolicy: new FormControl<ExecutionPolicy | null>(null)
-    })
+  ngOnInit(): void {
     this.formGroup.disable()
 
     this.viewModel$.subscribe((vm) => {
@@ -157,20 +157,15 @@ export class MCPServerDetailsComponent implements OnInit {
         this.formGroup.markAsPristine()
       }
 
-      if (vm.editMode) {
-        this.formGroup.enable()
-      } else {
-        this.formGroup.disable()
-      }
+      if (vm.editMode) this.formGroup.enable()
+      else this.formGroup.disable()
     })
 
     this.userService
       .hasPermission('MCPSERVER#CHANGE_API_KEY')
       .then((res) => (this.hasAPIKeyPermission = res))
       .catch((err) => console.error(err))
-  }
 
-  ngOnInit(): void {
     this.breadcrumbService.setItems([
       {
         titleKey: 'MCPSERVER_DETAILS.BREADCRUMB',
@@ -189,11 +184,17 @@ export class MCPServerDetailsComponent implements OnInit {
   }
 
   save() {
-    this.store.dispatch(
-      MCPServerDetailsActions.saveButtonClicked({
-        details: this.formGroup.value
-      })
-    )
+    const currentDetails = this.formGroup.getRawValue()
+    const details: Tool = {
+      id: undefined,
+      name: currentDetails.name ?? '',
+      description: currentDetails.description ?? undefined,
+      url: currentDetails.url ?? undefined,
+      authMode: currentDetails.authMode ?? undefined,
+      executionPolicy: currentDetails.executionPolicy ?? undefined,
+      apiKey: currentDetails.apiKey ?? undefined
+    }
+    this.store.dispatch(MCPServerDetailsActions.saveButtonClicked({ details }))
   }
 
   delete() {

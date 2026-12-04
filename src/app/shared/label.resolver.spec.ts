@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing'
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { firstValueFrom, Observable, of } from 'rxjs'
@@ -13,7 +14,10 @@ describe('LabelResolver', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    resolver = new LabelResolver(translateService)
+    TestBed.configureTestingModule({
+      providers: [LabelResolver, { provide: TranslateService, useValue: translateService }]
+    })
+    resolver = TestBed.inject(LabelResolver)
   })
 
   it('translates the breadcrumb key', async () => {

@@ -9,7 +9,6 @@ import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { of, firstValueFrom } from 'rxjs'
 
 import { PrimeIcons } from 'primeng/api'
@@ -22,6 +21,7 @@ import { TabsModule } from 'primeng/tabs'
 import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock, UserServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import {
   HAS_PERMISSION_CHECKER,
   PermissionService,
@@ -135,16 +135,16 @@ describe('AgentDetailsComponent', () => {
         AutoCompleteModule,
         ButtonModule,
         ReactiveFormsModule,
-        TabsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
+        TabsModule
       ],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         PermissionService,
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { agent: { details: initialState } }
         }),
@@ -162,6 +162,9 @@ describe('AgentDetailsComponent', () => {
         { provide: AgentGroupService, useValue: agentGroupService }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {

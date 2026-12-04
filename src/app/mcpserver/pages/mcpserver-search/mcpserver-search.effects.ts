@@ -1,4 +1,4 @@
-import { Injectable, SkipSelf } from '@angular/core'
+import { inject, Injectable } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 import { concatLatestFrom } from '@ngrx/operators'
@@ -21,16 +21,14 @@ import { mcpserverSearchSelectors, selectMCPServerSearchViewModel } from './mcps
 
 @Injectable()
 export class MCPServerSearchEffects {
-  constructor(
-    private readonly actions$: Actions,
-    @SkipSelf() private readonly route: ActivatedRoute,
-    private readonly toolService: ToolService,
-    private readonly portalDialogService: PortalDialogService,
-    private readonly router: Router,
-    private readonly store: Store,
-    private readonly messageService: PortalMessageService,
-    private readonly exportDataService: ExportDataService
-  ) {}
+  private readonly actions$ = inject(Actions)
+  private readonly route = inject(ActivatedRoute)
+  private readonly toolService = inject(ToolService)
+  private readonly portalDialogService = inject(PortalDialogService)
+  private readonly router = inject(Router)
+  private readonly store = inject(Store)
+  private readonly messageService = inject(PortalMessageService)
+  private readonly exportDataService = inject(ExportDataService)
 
   syncParamsToUrl$ = createEffect(
     () => {

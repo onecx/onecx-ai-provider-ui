@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, Inject, LOCALE_ID, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, LOCALE_ID, OnInit, inject } from '@angular/core'
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
@@ -50,6 +50,12 @@ import { MCPServerSearchViewModel } from './mcpserver-search.viewmodel'
   styleUrls: ['./mcpserver-search.component.scss']
 })
 export class MCPServerSearchComponent implements OnInit {
+  private readonly breadcrumbService = inject(BreadcrumbService)
+  private readonly store = inject(Store)
+  private readonly formBuilder = inject(FormBuilder)
+  readonly locale = inject(LOCALE_ID)
+  private readonly exportDataService = inject(ExportDataService)
+
   viewModel$: Observable<MCPServerSearchViewModel> = this.store.select(selectMCPServerSearchViewModel)
 
   defaultDataSortDirection = DataSortDirection.NONE
@@ -100,14 +106,6 @@ export class MCPServerSearchComponent implements OnInit {
       unknown
     >)
   } satisfies Record<keyof MCPServerSearchCriteria, unknown>)
-
-  constructor(
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly store: Store,
-    private readonly formBuilder: FormBuilder,
-    @Inject(LOCALE_ID) public readonly locale: string,
-    private readonly exportDataService: ExportDataService
-  ) {}
 
   ngOnInit() {
     this.breadcrumbService.setItems([

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { AgentConfiguration, AgentConfigurationVersion } from 'src/app/shared/generated'
 import { AgentConfigurationVersionCompareComponent } from './configuration-version-compare.component'
@@ -18,15 +19,17 @@ describe('AgentConfigurationVersionCompareComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AgentConfigurationVersionCompareComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('../../../../../assets/i18n/de.json'),
-          en: require('../../../../../assets/i18n/en.json')
-        }).withDefaultLanguage('en')
+      imports: [AgentConfigurationVersionCompareComponent],
+      providers: [
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     fixture = TestBed.createComponent(AgentConfigurationVersionCompareComponent)
     component = fixture.componentInstance
   })
