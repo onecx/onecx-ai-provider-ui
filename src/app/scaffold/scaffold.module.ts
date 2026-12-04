@@ -9,7 +9,7 @@ import { DatePickerModule } from 'primeng/datepicker'
 import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
 import { MultiSelectModule } from 'primeng/multiselect'
-import { TabViewModule } from 'primeng/tabview'
+import { TabsModule } from 'primeng/tabs'
 import { TextareaModule } from 'primeng/textarea'
 import { TooltipModule } from 'primeng/tooltip'
 
@@ -46,7 +46,7 @@ import { routes } from './scaffold.routes'
     DatePickerModule,
     TooltipModule,
     MultiSelectModule,
-    TabViewModule,
+    TabsModule,
     TextareaModule,
     StoreModule.forFeature(scaffoldFeature),
     EffectsModule.forFeature([ScaffoldDetailsEffects, ScaffoldDetailsEffects, ScaffoldSearchEffects]),

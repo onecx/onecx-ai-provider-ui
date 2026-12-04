@@ -9,7 +9,7 @@ import {
 } from '@onecx/angular-accelerator'
 
 import { skillSearchActions } from './skill-search.actions'
-import { skillSearchCriteriasSchema } from './skill-search.parameters'
+import { SkillSearchCriteria, skillSearchCriteriasSchema } from './skill-search.parameters'
 import * as reducers from './skill-search.reducers'
 
 // ACTION S11: Change test data in the whole document
@@ -110,7 +110,7 @@ describe('skillSearchReducer', () => {
     jest.spyOn(skillSearchCriteriasSchema, 'safeParse').mockReturnValue({
       success: true,
       data: { name: 'bar' }
-    })
+    } as any)
     const preState = { ...reducers.initialState, criteria: {}, searchLoadingIndicator: false }
     const action = routerNavigatedAction({
       payload: { routerState: { root: { queryParams: { name: 'bar' } } } } as any
@@ -125,7 +125,7 @@ describe('skillSearchReducer', () => {
     jest.spyOn(skillSearchCriteriasSchema, 'safeParse').mockReturnValue({
       success: false,
       error: new ZodError([])
-    })
+    } as any)
     const preState = { ...reducers.initialState, criteria: { name: 'bar' }, searchLoadingIndicator: true }
     const action = routerNavigatedAction({
       payload: { routerState: { root: { queryParams: { name: 'bar' } } } } as any

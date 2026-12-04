@@ -263,7 +263,7 @@ export class ProviderSearchEffects {
             }
           )
           .pipe(
-            map((state): [DialogState<unknown>, Provider | undefined] => {
+            map((state): [DialogState<unknown> | null, Provider | undefined] => {
               return [state, itemToDelete]
             })
           )

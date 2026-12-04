@@ -141,7 +141,7 @@ export class MCPServerDetailsEffects {
             }
           )
           .pipe(
-            map((state): [DialogState<unknown>, MCPServer | undefined] => {
+            map((state): [DialogState<unknown> | null, MCPServer | undefined] => {
               return [state, itemToDelete]
             })
           )

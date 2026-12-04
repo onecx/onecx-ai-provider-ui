@@ -212,7 +212,7 @@ export class ScaffoldDetailsEffects {
             }
           )
           .pipe(
-            map((state): [DialogState<unknown>, Scaffold | undefined] => {
+            map((state): [DialogState<unknown> | null, Scaffold | undefined] => {
               return [state, itemToDelete]
             })
           )

@@ -17,7 +17,7 @@ import { AutoCompleteModule } from 'primeng/autocomplete'
 import { ButtonModule } from 'primeng/button'
 import { MultiSelectModule } from 'primeng/multiselect'
 import { SelectModule } from 'primeng/select'
-import { TabViewModule } from 'primeng/tabview'
+import { TabsModule } from 'primeng/tabs'
 
 import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
@@ -130,12 +130,12 @@ describe('AgentDetailsComponent', () => {
         AngularAcceleratorModule,
         PortalPageComponent,
         LetDirective,
-        TabViewModule,
         SelectModule,
         MultiSelectModule,
         AutoCompleteModule,
         ButtonModule,
         ReactiveFormsModule,
+        TabsModule,
         TranslateTestingModule.withTranslations({
           de: require('./src/assets/i18n/de.json'),
           en: require('./src/assets/i18n/en.json')

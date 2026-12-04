@@ -196,7 +196,7 @@ export class ProviderDetailsEffects {
             { baseZIndex: 100 }
           )
           .pipe(
-            switchMap((dialogResult: DialogState<Model | undefined> | undefined) => {
+            switchMap((dialogResult: DialogState<Model | undefined> | null) => {
               if (!dialogResult || dialogResult.button === 'secondary') {
                 return of(ProviderDetailsActions.providerModelCreateCancelled())
               }
@@ -234,7 +234,7 @@ export class ProviderDetailsEffects {
             { baseZIndex: 100 }
           )
           .pipe(
-            switchMap((dialogResult: DialogState<Model | undefined> | undefined) => {
+            switchMap((dialogResult: DialogState<Model | undefined> | null) => {
               if (!dialogResult || dialogResult.button === 'secondary') {
                 return of(ProviderDetailsActions.providerModelUpdateCancelled())
               }

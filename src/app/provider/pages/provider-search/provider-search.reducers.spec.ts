@@ -31,8 +31,14 @@ describe('ProviderSearchReducer', () => {
         }
       }
     } as any)
-    jest.spyOn(ProviderSearchCriteriasSchema, 'safeParse').mockReturnValue({ success: false, error: new ZodError([]) })
+
+    jest.spyOn(ProviderSearchCriteriasSchema, 'safeParse').mockReturnValue({
+      success: false,
+      error: new ZodError([])
+    } as any)
+
     const state = ProviderSearchReducer(initialState, action)
+
     expect(state).toEqual(initialState)
   })
 
