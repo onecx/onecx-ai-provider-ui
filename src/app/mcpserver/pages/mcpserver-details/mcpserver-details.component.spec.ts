@@ -373,4 +373,32 @@ describe('MCPServerDetailsComponent', () => {
     component.toggleApiKeyVisibility()
     expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.apiKeyVisibilityToggled())
   })
+
+  it('should use empty and undefined fallbacks for null MCP server form values', () => {
+    jest.spyOn(store, 'dispatch')
+    component.formGroup.patchValue({
+      name: null,
+      description: null,
+      url: null,
+      authMode: null,
+      executionPolicy: null,
+      apiKey: null
+    })
+
+    component.save()
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          id: undefined,
+          name: '',
+          description: undefined,
+          url: undefined,
+          authMode: undefined,
+          executionPolicy: undefined,
+          apiKey: undefined
+        }
+      })
+    )
+  })
 })
