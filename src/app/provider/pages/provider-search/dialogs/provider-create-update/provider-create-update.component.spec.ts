@@ -6,7 +6,7 @@ import { TranslateService } from '@ngx-translate/core'
 
 import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { provideTranslateTestingService } from '@onecx/angular-accelerator/testing'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER } from '@onecx/angular-utils'
 
 import { ProviderCreateUpdateComponent } from './provider-create-update.component'

@@ -3,12 +3,13 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
 import { LetDirective } from '@ngrx/component'
-import { provideTranslateService, TranslateService } from '@ngx-translate/core'
+import { TranslateService } from '@ngx-translate/core'
 import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
 import { distinctUntilChanged, skip, take, toArray } from 'rxjs'
 
 import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { Skill } from 'src/app/shared/generated'
 import { SkillCreateUpdateComponent } from './skill-create-update.component'
@@ -48,14 +49,15 @@ describe('SkillCreateUpdateComponent', () => {
         provideHttpClientTesting(),
         BreadcrumbService,
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        TranslateService,
-        provideTranslateService()
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
 
     const translate = TestBed.inject(TranslateService)
-    translate.setTranslation('en', require('../../../../../../assets/i18n/en.json'))
-    translate.use('en')
+    translate.setFallbackLang('en')
 
     fixture = TestBed.createComponent(SkillCreateUpdateComponent)
     component = fixture.componentInstance
