@@ -330,7 +330,7 @@
                 <p-tabpanel value="3">
                   <div class="flex flex-column gap-3 mt-3">
                     @if (vm.configurationVersionsLoadingIndicator) {
-                      <p-progressSpinner styleClass="w-2rem h-2rem" />
+                      <p-progressSpinner class="w-2rem h-2rem" />
                     } @else if (vm.configurationVersions.length === 0) {
                       <div class="text-500 p-4 text-center">
                         {{ 'AGENT_DETAILS.CONFIGURATION_VERSIONS.EMPTY' | translate }}
@@ -349,7 +349,7 @@
                         [sortField]="'name'"
                         [sortOrder]="1"
                         dataKey="id"
-                        styleClass="p-datatable-sm"
+                        class="p-datatable-sm"
                         [tableStyle]="{ 'min-width': '50rem' }"
                         (onRowExpand)="onRowExpand($event)"
                       >
@@ -418,7 +418,7 @@
                             <td colspan="4">
                               @if (vm.loadingVersionDetailIds.includes(version.id!)) {
                                 <div class="flex justify-content-center p-3">
-                                  <p-progressSpinner styleClass="w-2rem h-2rem" />
+                                  <p-progressSpinner class="w-2rem h-2rem" />
                                 </div>
                               } @else if (vm.configurationVersionDetails[version.id!]) {
                                 <div class="flex flex-column gap-3 p-3">

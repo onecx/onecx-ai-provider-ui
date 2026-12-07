@@ -10,7 +10,7 @@
         [(ngModel)]="leftId"
         (onChange)="onSelectionChange()"
         [placeholder]="'AGENT_DETAILS.CONFIGURATION_VERSIONS.COMPARE.SELECT_VERSION' | translate"
-        styleClass="w-full"
+        class="w-full"
         [style]="{ width: '16rem' }"
       />
     </div>
@@ -24,7 +24,7 @@
         [(ngModel)]="rightId"
         (onChange)="onSelectionChange()"
         [placeholder]="'AGENT_DETAILS.CONFIGURATION_VERSIONS.COMPARE.SELECT_VERSION' | translate"
-        styleClass="w-full"
+        class="w-full"
         [style]="{ width: '16rem' }"
       />
     </div>
@@ -46,7 +46,7 @@
         {{ 'AGENT_DETAILS.CONFIGURATION_VERSIONS.COMPARE.CHANGED_COUNT' | translate: { count: changedCount } }}
       </div>
     </div>
-    <p-table [value]="visibleRows" [tableStyle]="{ 'min-width': '40rem' }" styleClass="p-datatable-sm" dataKey="path">
+    <p-table [value]="visibleRows" [tableStyle]="{ 'min-width': '40rem' }" class="p-datatable-sm" dataKey="path">
       <ng-template pTemplate="header">
         <tr>
           <th scope="col">{{ 'AGENT_DETAILS.CONFIGURATION_VERSIONS.COMPARE.FIELD' | translate }}</th>
