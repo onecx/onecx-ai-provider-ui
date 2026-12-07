@@ -71,6 +71,7 @@
     "@primeng/themes": "^20.4.0",
     "@webcomponents/webcomponentsjs": "^2.8.0",
     "husky": "^9.1.7",
+    "keycloak-js": "^25.0.6",
     "primeflex": "^4.0.0",
     "primeicons": "^7.0.0",
     "primeng": "^20.4.0",
