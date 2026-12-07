@@ -15,8 +15,7 @@ import { Action, AngularAcceleratorModule, BreadcrumbService, ObjectDetailItem }
 import { UserService } from '@onecx/angular-integration-interface'
 import { PortalPageComponent } from '@onecx/angular-utils'
 
-import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
-import { Tool } from 'src/app/shared/generated'
+import { AuthMode, ExecutionPolicy, Tool } from 'src/app/shared/generated'
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { selectMCPServerDetailsViewModel } from './mcpserver-details.selectors'
 import { MCPServerDetailsViewModel } from './mcpserver-details.viewmodel'
