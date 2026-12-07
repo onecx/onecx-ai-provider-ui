@@ -1,6 +1,6 @@
 import { EventEmitter } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { TranslateService } from '@ngx-translate/core'
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
 
@@ -26,8 +26,9 @@ describe('ModelCreateUpdateComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [DialogContentComponent],
-      imports: [ModelCreateUpdateComponent, NoopAnimationsModule],
+      imports: [ModelCreateUpdateComponent],
       providers: [
+        provideNoopAnimations(),
         provideTranslateTestingService({
           de: require('src/assets/i18n/de.json'),
           en: require('src/assets/i18n/en.json')

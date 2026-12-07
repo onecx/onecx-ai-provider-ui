@@ -3,7 +3,6 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormBuilder } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
 import { ofType } from '@ngrx/effects'
 import { Store } from '@ngrx/store'
@@ -52,7 +51,7 @@ describe('ProviderSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProviderSearchComponent, NoopAnimationsModule],
+      imports: [ProviderSearchComponent],
       providers: [
         ...providePermissionService(),
         DialogService,

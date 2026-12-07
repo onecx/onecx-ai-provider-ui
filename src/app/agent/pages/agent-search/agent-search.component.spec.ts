@@ -3,7 +3,6 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormBuilder, FormGroup } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
 import { ofType } from '@ngrx/effects'
 import { Store } from '@ngrx/store'
@@ -97,7 +96,7 @@ describe('AgentSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AgentSearchComponent, NoopAnimationsModule],
+      imports: [AgentSearchComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),

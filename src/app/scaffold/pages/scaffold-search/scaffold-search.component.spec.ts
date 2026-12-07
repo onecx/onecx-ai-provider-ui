@@ -2,7 +2,6 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormBuilder, FormGroup } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
 import { provideHttpClient } from '@angular/common/http'
 import { ofType } from '@ngrx/effects'
@@ -96,7 +95,7 @@ describe('ScaffoldSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ScaffoldSearchComponent, NoopAnimationsModule],
+      imports: [ScaffoldSearchComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
