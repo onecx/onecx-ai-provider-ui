@@ -1,5 +1,6 @@
 import { AsyncPipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
@@ -42,6 +43,7 @@ export class MCPServerDetailsComponent implements OnInit {
   private readonly store = inject(Store)
   private readonly breadcrumbService = inject(BreadcrumbService)
   private readonly userService = inject(UserService)
+  private readonly destroyRef = inject(DestroyRef)
 
   viewModel$: Observable<MCPServerDetailsViewModel> = this.store.select(selectMCPServerDetailsViewModel)
 
@@ -143,7 +145,7 @@ export class MCPServerDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.formGroup.disable()
 
-    this.viewModel$.subscribe((vm) => {
+    this.viewModel$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((vm) => {
       if (!vm.editMode) {
         this.formGroup.patchValue({
           apiKey: vm.details?.apiKey,

@@ -3,7 +3,6 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormGroup } from '@angular/forms'
-import { By } from '@angular/platform-browser'
 import { ActivatedRoute } from '@angular/router'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
@@ -596,8 +595,10 @@ describe('AgentDetailsComponent', () => {
     toolRulesTab.click()
     fixture.detectChanges()
 
-    const toolRulesSelector = fixture.debugElement.query(By.css('#agent_detail_tool_rules_tool'))
-    expect(toolRulesSelector.nativeElement.hasAttribute('disabled')).toBe(false)
+    const toolRulesSelector = fixture.nativeElement.querySelector(
+      '#agent_detail_tool_rules_tool'
+    ) as HTMLElement
+    expect(toolRulesSelector.getAttribute('aria-disabled')).toBe('false')
   })
 
   it('should disable detail textareas when editMode is false', () => {
