@@ -595,9 +595,7 @@ describe('AgentDetailsComponent', () => {
     toolRulesTab.click()
     fixture.detectChanges()
 
-    const toolRulesSelector = fixture.nativeElement.querySelector(
-      '#agent_detail_tool_rules_tool'
-    ) as HTMLElement
+    const toolRulesSelector = fixture.nativeElement.querySelector('#agent_detail_tool_rules_tool') as HTMLElement
     expect(toolRulesSelector.getAttribute('aria-disabled')).toBe('false')
   })
 
