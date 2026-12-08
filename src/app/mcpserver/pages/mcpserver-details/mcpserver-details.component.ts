@@ -190,12 +190,12 @@ export class MCPServerDetailsComponent implements OnInit {
       if (!vm.editMode) {
         this.loadedProductName = vm.details?.productName ?? null
         this.formGroup.patchValue({
-          apiKey: vm.details?.apiKey,
-          name: vm.details?.name,
-          description: vm.details?.description,
-          url: vm.details?.url,
-          authMode: vm.details?.authMode,
-          executionPolicy: vm.details?.executionPolicy,
+          apiKey: vm.details?.apiKey ?? null,
+          name: vm.details?.name ?? null,
+          description: vm.details?.description ?? null,
+          url: vm.details?.url ?? null,
+          authMode: vm.details?.authMode ?? null,
+          executionPolicy: vm.details?.executionPolicy ?? null,
           external: vm.details?.external ?? true,
           productName: vm.details?.productName ?? null,
           appId: vm.details?.appId ?? null
@@ -269,15 +269,19 @@ export class MCPServerDetailsComponent implements OnInit {
       this.formGroup.markAllAsTouched()
       return
     }
-    const currentDetails = this.formGroup.getRawValue()
-    const details: Tool = {
-      id: undefined,
-      name: currentDetails.name ?? '',
-      description: currentDetails.description ?? undefined,
-      url: currentDetails.url ?? undefined,
-      authMode: currentDetails.authMode ?? undefined,
-      executionPolicy: currentDetails.executionPolicy ?? undefined,
-      apiKey: currentDetails.apiKey ?? undefined
+
+    const value = this.formGroup.getRawValue()
+    const external = value.external
+    const details: Partial<Tool> = {
+      apiKey: value.apiKey ?? undefined,
+      name: value.name ?? undefined,
+      description: value.description ?? undefined,
+      url: value.url ?? undefined,
+      authMode: value.authMode ?? undefined,
+      executionPolicy: value.executionPolicy ?? undefined,
+      external,
+      productName: external ? undefined : (value.productName ?? undefined),
+      appId: external ? undefined : (value.appId ?? undefined)
     }
     this.store.dispatch(MCPServerDetailsActions.saveButtonClicked({ details }))
   }

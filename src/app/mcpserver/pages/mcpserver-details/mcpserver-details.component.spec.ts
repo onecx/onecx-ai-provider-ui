@@ -15,7 +15,7 @@ import { provideUserServiceMock } from '@onecx/angular-integration-interface/moc
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
 
-import { AuthMode, ExecutionPolicy, Tool } from 'src/app/shared/generated'
+import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { MCPServerDetailsComponent } from './mcpserver-details.component'
 import { MCPServerDetailsHarness } from './mcpserver-details.harness'
@@ -229,14 +229,27 @@ describe('MCPServerDetailsComponent', () => {
     const actions = await firstValueFrom(component.headerActions$)
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.EDIT')?.actionCallback?.()
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.CANCEL')?.actionCallback?.()
-    const details = component.formGroup.value as Tool
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.SAVE')?.actionCallback?.()
 
     expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.editButtonClicked())
     expect(store.dispatch).toHaveBeenCalledWith(
       MCPServerDetailsActions.cancelButtonClicked({ dirty: component.formGroup.dirty })
     )
-    expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.saveButtonClicked({ details }))
+    expect(store.dispatch).toHaveBeenCalledWith(
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          apiKey: '',
+          name: 'srv',
+          description: 'desc',
+          url: 'https://example.com',
+          authMode: AuthMode.ApiKey,
+          executionPolicy: ExecutionPolicy.AlwaysAsk,
+          external: true,
+          productName: undefined,
+          appId: undefined
+        }
+      })
+    )
   })
 
   it('should display item details in page header', async () => {
@@ -287,11 +300,22 @@ describe('MCPServerDetailsComponent', () => {
     })
     store.refreshState()
     fixture.detectChanges()
-    const details = { ...(baseMCPServerDetailsViewModel.details ?? createBaseDetails()), external: true }
     component.formGroup.patchValue(validServer)
     component.save()
     expect(store.dispatch).toHaveBeenCalledWith(
-      MCPServerDetailsActions.saveButtonClicked({ details: { ...details, ...validServer } })
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          apiKey: '',
+          name: 'srv',
+          description: 'desc',
+          url: 'https://example.com',
+          authMode: AuthMode.ApiKey,
+          executionPolicy: ExecutionPolicy.AlwaysAsk,
+          external: true,
+          productName: undefined,
+          appId: undefined
+        }
+      })
     )
   })
 
@@ -339,7 +363,17 @@ describe('MCPServerDetailsComponent', () => {
     component.save()
     expect(store.dispatch).toHaveBeenCalledWith(
       MCPServerDetailsActions.saveButtonClicked({
-        details: { ...details, external: true, ...validServer }
+        details: {
+          apiKey: '',
+          name: 'srv',
+          description: 'desc',
+          url: 'https://example.com',
+          authMode: AuthMode.Oauth,
+          executionPolicy: ExecutionPolicy.AlwaysAllow,
+          external: true,
+          productName: undefined,
+          appId: undefined
+        }
       })
     )
   })
@@ -475,33 +509,6 @@ describe('MCPServerDetailsComponent', () => {
     expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.apiKeyVisibilityToggled())
   })
 
-  it('should use empty and undefined fallbacks for null MCP server form values', () => {
-    jest.spyOn(store, 'dispatch')
-    component.formGroup.patchValue({
-      name: null,
-      description: null,
-      url: null,
-      authMode: null,
-      executionPolicy: null,
-      apiKey: null
-    })
-
-    component.save()
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      MCPServerDetailsActions.saveButtonClicked({
-        details: {
-          id: undefined,
-          name: '',
-          description: undefined,
-          url: undefined,
-          authMode: undefined,
-          executionPolicy: undefined,
-          apiKey: undefined
-        }
-      })
-    )
-  })
   describe('application loading', () => {
     let httpMock: HttpTestingController
 
@@ -578,5 +585,40 @@ describe('MCPServerDetailsComponent', () => {
 
       expect(component.appSuggestions).toEqual(['crm-app', 'crm-admin'])
     })
+  })
+
+  it('should map null required and internal fields to undefined in the save payload', () => {
+    jest.spyOn(store, 'dispatch')
+    jest.spyOn(component.formGroup, 'invalid', 'get').mockReturnValue(false)
+
+    component.formGroup.patchValue({
+      name: null,
+      description: null,
+      url: null,
+      apiKey: null,
+      authMode: null,
+      executionPolicy: null,
+      external: false,
+      productName: null,
+      appId: null
+    })
+
+    component.save()
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          apiKey: undefined,
+          name: undefined,
+          description: undefined,
+          url: undefined,
+          authMode: undefined,
+          executionPolicy: undefined,
+          external: false,
+          productName: undefined,
+          appId: undefined
+        }
+      })
+    )
   })
 })
