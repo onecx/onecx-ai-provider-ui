@@ -60,6 +60,7 @@ describe('AgentToolRulesComponent', () => {
         options.accept?.()
       })
     }
+    Object.assign(component as object, { messageService, confirmationService })
   })
 
   describe('ngOnChanges', () => {
