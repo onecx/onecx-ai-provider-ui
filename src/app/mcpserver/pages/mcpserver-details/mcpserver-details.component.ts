@@ -268,7 +268,7 @@ export class MCPServerDetailsComponent implements OnInit {
     if (this.formGroup.invalid) {
       this.formGroup.markAllAsTouched()
       return
-    }   
+    }
     const currentDetails = this.formGroup.getRawValue()
     const details: Tool = {
       id: undefined,
