@@ -13,7 +13,7 @@ Linting uses the ESLint **flat config** (`eslint.config.mjs`).
 
 ## Before changing code
 
-- Read `package.json`, `project.json`, and `angular.json` (if present) before any change.
+- Read `package.json`, `project.json` before any change.
 - Follow the existing coding style precisely.
 - Remove unused imports. Before removing a module import, verify it is not used in the template.
 - After changing a component, check the template, the spec file, and every usage of the component's public API.
