@@ -58,8 +58,8 @@ export class ProviderDetailsComponent implements OnInit {
     name: new FormControl<string | null>(null, [Validators.maxLength(255)]),
     description: new FormControl<string | null>(null, [Validators.maxLength(255)]),
     llmUrl: new FormControl<string | null>(null, [Validators.maxLength(255)]),
-    type: new FormControl<ProviderType | null>(null),
-    authMode: new FormControl<AuthMode | null>(null),
+    type: new FormControl<ProviderType | null>(null, [Validators.required]),
+    authMode: new FormControl<AuthMode | null>(null, [Validators.required]),
     apiKey: new FormControl<string | null>(null, [Validators.maxLength(255)])
   })
   readonly providerTypeOptions = Object.values(ProviderType)
@@ -162,6 +162,13 @@ export class ProviderDetailsComponent implements OnInit {
   }
 
   save() {
+    if (this.formGroup.invalid) {
+      // PrimeNG highlights invalid controls only when they are dirty
+      this.formGroup.markAllAsTouched()
+      Object.values(this.formGroup.controls).forEach((control) => control.markAsDirty())
+      return
+    }
+
     const currentDetails = this.formGroup.getRawValue()
     const details: Provider = {
       id: undefined,

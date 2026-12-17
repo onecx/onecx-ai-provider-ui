@@ -9,6 +9,7 @@ import { provideUserServiceMock } from '@onecx/angular-integration-interface/moc
 import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER } from '@onecx/angular-utils'
 
+import { AuthMode, ProviderType } from 'src/app/shared/generated'
 import { ProviderCreateUpdateComponent } from './provider-create-update.component'
 
 Object.defineProperty(window, 'matchMedia', {
@@ -69,6 +70,8 @@ describe('ProviderCreateUpdateComponent', () => {
       description: 'OldDesc',
       modelName: 'model',
       llmUrl: 'OldUrl',
+      type: ProviderType.Ollama,
+      authMode: AuthMode.Oauth,
       apiKey: 'OldKey'
     } as any
     component.formGroup.setValue({
@@ -76,6 +79,8 @@ describe('ProviderCreateUpdateComponent', () => {
       description: 'NewDesc',
       modelName: 'NewModel',
       llmUrl: 'NewUrl',
+      type: ProviderType.Openai,
+      authMode: AuthMode.ApiKey,
       apiKey: 'NewKey'
     })
     component.ocxDialogButtonClicked()
@@ -85,6 +90,8 @@ describe('ProviderCreateUpdateComponent', () => {
       description: 'NewDesc',
       modelName: 'NewModel',
       llmUrl: 'NewUrl',
+      type: ProviderType.Openai,
+      authMode: AuthMode.ApiKey,
       apiKey: 'NewKey'
     })
   })
@@ -96,40 +103,59 @@ describe('ProviderCreateUpdateComponent', () => {
       description: 'PatchedDesc',
       modelName: 'PatchedModel',
       llmUrl: 'PatchedUrl',
+      type: ProviderType.Anthropic,
+      authMode: AuthMode.ApiKey,
       apiKey: 'PatchedKey'
     } as any
-    component.formGroup.setValue({ name: null, description: null, modelName: null, llmUrl: null, apiKey: null })
+    component.formGroup.reset()
     component.ngOnInit()
     expect(component.formGroup.value).toEqual({
       name: 'Patched',
       description: 'PatchedDesc',
       modelName: 'PatchedModel',
       llmUrl: 'PatchedUrl',
+      type: ProviderType.Anthropic,
+      authMode: AuthMode.ApiKey,
       apiKey: 'PatchedKey'
     })
   })
 
   it('should not patch formGroup on ngOnInit when there is no itemToEdit', () => {
     component.vm.itemToEdit = undefined
-    component.formGroup.setValue({ name: null, description: null, modelName: null, llmUrl: null, apiKey: null })
+    component.formGroup.reset()
     component.ngOnInit()
     expect(component.formGroup.value).toEqual({
       name: null,
       description: null,
       modelName: null,
       llmUrl: null,
+      type: null,
+      authMode: null,
       apiKey: null
     })
+  })
+
+  it('should require type and authMode', () => {
+    component.formGroup.reset()
+    expect(component.formGroup.get('type')?.hasError('required')).toBe(true)
+    expect(component.formGroup.get('authMode')?.hasError('required')).toBe(true)
   })
 
   it('should emit primaryButtonEnabled based on form validity', () => {
     const emissions: boolean[] = []
     component.primaryButtonEnabled.subscribe((enabled) => emissions.push(enabled))
 
+    component.formGroup.patchValue({ name: 'Valid', type: ProviderType.Openai, authMode: null })
+    expect(emissions[emissions.length - 1]).toBe(false)
+
+    component.formGroup.get('authMode')?.setValue(AuthMode.ApiKey)
+    expect(emissions[emissions.length - 1]).toBe(true)
+
     component.formGroup.get('name')?.setValue('a'.repeat(256))
     expect(emissions[emissions.length - 1]).toBe(false)
 
     component.formGroup.get('name')?.setValue('Valid')
-    expect(emissions[emissions.length - 1]).toBe(true)
+    component.formGroup.get('type')?.setValue(null)
+    expect(emissions[emissions.length - 1]).toBe(false)
   })
 })

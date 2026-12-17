@@ -14,11 +14,11 @@ import { AuthMode } from './authMode';
 export interface UpdateProviderRequest { 
     modificationCount: number;
     name: string;
-    type?: ProviderType;
+    type: ProviderType;
     description?: string;
     llmUrl?: string;
     apiKey?: string;
-    authMode?: AuthMode;
+    authMode: AuthMode;
 }
 
 

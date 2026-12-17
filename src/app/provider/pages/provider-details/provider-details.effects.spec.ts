@@ -211,6 +211,24 @@ describe('ProviderDetailsEffects', () => {
       expect(providerService.updateProvider).not.toHaveBeenCalled()
     })
 
+    it.each([
+      ['type', { name: 'New', authMode: 'API_KEY' }],
+      ['authMode', { name: 'New', type: 'OPENAI' }]
+    ])('should fail without calling the API when %s is missing', async (_field, details) => {
+      store.overrideSelector(ProviderDetailsSelectors.selectDetails, { id: '1', name: 'Old' } as Provider)
+      store.refreshState()
+
+      actions$.next(ProviderDetailsActions.providerUpdateRequested({ details: details as Provider }))
+      const action = await firstValueFrom(effects.updateProvider$)
+
+      expect(action).toEqual(
+        ProviderDetailsActions.providerUpdateFailed({
+          error: 'Missing provider type or auth mode'
+        })
+      )
+      expect(providerService.updateProvider).not.toHaveBeenCalled()
+    })
+
     it('should default missing modificationCount to 0 and succeed', async () => {
       const existing = { id: '1', name: 'Old' } as Provider
       const updated = { id: '1', name: 'New' } as Provider
@@ -252,7 +270,7 @@ describe('ProviderDetailsEffects', () => {
 
       actions$.next(
         ProviderDetailsActions.providerUpdateRequested({
-          details: { name: 'New' } as Provider
+          details: { name: 'New', type: 'OPENAI', authMode: 'API_KEY' } as Provider
         })
       )
       await firstValueFrom(effects.updateProvider$)
@@ -271,7 +289,7 @@ describe('ProviderDetailsEffects', () => {
 
       actions$.next(
         ProviderDetailsActions.providerUpdateRequested({
-          details: { name: 'New' } as Provider
+          details: { name: 'New', type: 'OPENAI', authMode: 'API_KEY' } as Provider
         })
       )
       const action = await firstValueFrom(effects.updateProvider$)

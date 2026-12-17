@@ -356,14 +356,14 @@ describe('ProviderDetailsComponent', () => {
       )
     })
 
-    it('should apply nullish defaults when saving empty form values', () => {
+    it('should apply nullish defaults for optional fields when saving', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch')
       component.formGroup.patchValue({
         name: null,
         description: null,
         llmUrl: null,
-        type: null,
-        authMode: null,
+        type: ProviderType.Openai,
+        authMode: AuthMode.ApiKey,
         apiKey: null
       })
 
@@ -375,13 +375,54 @@ describe('ProviderDetailsComponent', () => {
             id: undefined,
             name: '',
             description: undefined,
-            type: undefined,
+            type: 'OPENAI',
             llmUrl: undefined,
             apiKey: undefined,
-            authMode: undefined
+            authMode: 'API_KEY'
           } as any
         })
       )
+    })
+
+    it.each([
+      ['type', { type: null, authMode: AuthMode.ApiKey }],
+      ['authMode', { type: ProviderType.Openai, authMode: null }]
+    ])('should not dispatch and highlight the form when %s is missing', (field, values) => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch')
+      const markAllAsTouchedSpy = jest.spyOn(component.formGroup, 'markAllAsTouched')
+      component.formGroup.enable()
+      component.formGroup.patchValue({ name: 'Provider One', ...values })
+
+      component.save()
+
+      expect(markAllAsTouchedSpy).toHaveBeenCalled()
+      expect(component.formGroup.get(field)?.dirty).toBe(true)
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: ProviderDetailsActions.providerUpdateRequested.type })
+      )
+    })
+
+    it('should map null type and authMode to undefined when the form is disabled', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch')
+      component.formGroup.patchValue({ name: 'Provider One', type: null, authMode: null })
+      component.formGroup.disable()
+
+      component.save()
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: ProviderDetailsActions.providerUpdateRequested.type,
+          details: expect.objectContaining({ name: 'Provider One', type: undefined, authMode: undefined })
+        })
+      )
+    })
+
+    it('should mark type and authMode as required', () => {
+      component.formGroup.enable()
+      component.formGroup.patchValue({ type: null, authMode: null })
+
+      expect(component.formGroup.get('type')?.hasError('required')).toBe(true)
+      expect(component.formGroup.get('authMode')?.hasError('required')).toBe(true)
     })
 
     it('should dispatch editProviderDetailsButtonClicked action on edit()', () => {

@@ -58,10 +58,11 @@
                     formControlName="type"
                     [options]="providerTypeOptions"
                     class="w-full"
-                    [showClear]="true"
                   >
                   </p-select>
-                  <label for="Provider_detail_type"> {{ 'PROVIDER_DETAILS.FORM.TYPE' | translate }} </label>
+                  <label class="ocx-required-label" for="Provider_detail_type">
+                    {{ 'PROVIDER_DETAILS.FORM.TYPE' | translate }}
+                  </label>
                 </p-floatlabel>
 
                 <p-floatlabel variant="on" controlErrorAnchor>
@@ -97,10 +98,11 @@
                     formControlName="authMode"
                     [options]="authModeOptions"
                     class="w-full"
-                    [showClear]="true"
                   >
                   </p-select>
-                  <label for="Provider_detail_authMode"> {{ 'PROVIDER_DETAILS.FORM.AUTH_MODE' | translate }} </label>
+                  <label class="ocx-required-label" for="Provider_detail_authMode">
+                    {{ 'PROVIDER_DETAILS.FORM.AUTH_MODE' | translate }}
+                  </label>
                 </p-floatlabel>
               </div>
             </p-tabpanel>

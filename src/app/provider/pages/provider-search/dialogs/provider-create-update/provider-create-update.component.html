@@ -53,6 +53,22 @@
         >
       </p-floatlabel>
     </div>
+    <div [title]="'PROVIDER_CREATE_UPDATE.FORM.TYPE' | translate">
+      <p-floatlabel variant="on" controlErrorAnchor>
+        <p-select
+          id="provider_detail_form_type"
+          formControlName="type"
+          [options]="providerTypeOptions"
+          class="w-full"
+          appendTo="body"
+          [ariaLabel]="'PROVIDER_CREATE_UPDATE.FORM.TYPE' | translate"
+        >
+        </p-select>
+        <label class="ocx-required-label" for="provider_detail_form_type">
+          {{ 'PROVIDER_CREATE_UPDATE.FORM.TYPE' | translate }}</label
+        >
+      </p-floatlabel>
+    </div>
     <div [title]="'PROVIDER_CREATE_UPDATE.FORM.APIKEY' | translate">
       <p-floatlabel variant="on" controlErrorAnchor>
         <input
@@ -65,6 +81,22 @@
         />
         <label class="ocx-required-label" for="provider_detail_form_apiKey">
           {{ 'PROVIDER_CREATE_UPDATE.FORM.APIKEY' | translate }}</label
+        >
+      </p-floatlabel>
+    </div>
+    <div [title]="'PROVIDER_CREATE_UPDATE.FORM.AUTH_MODE' | translate">
+      <p-floatlabel variant="on" controlErrorAnchor>
+        <p-select
+          id="provider_detail_form_authMode"
+          formControlName="authMode"
+          [options]="authModeOptions"
+          class="w-full"
+          appendTo="body"
+          [ariaLabel]="'PROVIDER_CREATE_UPDATE.FORM.AUTH_MODE' | translate"
+        >
+        </p-select>
+        <label class="ocx-required-label" for="provider_detail_form_authMode">
+          {{ 'PROVIDER_CREATE_UPDATE.FORM.AUTH_MODE' | translate }}</label
         >
       </p-floatlabel>
     </div>

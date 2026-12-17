@@ -602,7 +602,7 @@ describe('ProviderSearchEffects', () => {
     })
 
     it('should dispatch createSucceeded and show a success message when creation succeeds', (done) => {
-      const dialog = { button: 'primary', result: { name: 'New' } }
+      const dialog = { button: 'primary', result: { name: 'New', type: 'OPENAI', authMode: 'API_KEY' } }
       portalDialogService.openDialog.mockReturnValue(of(dialog) as never)
       providerService.createProvider.mockReturnValue(of({}) as never)
 
@@ -651,7 +651,7 @@ describe('ProviderSearchEffects', () => {
     })
 
     it('should dispatch createFailed and show an error message when API create call fails', (done) => {
-      const dialog = { button: 'primary', result: { name: 'New' } }
+      const dialog = { button: 'primary', result: { name: 'New', type: 'OPENAI', authMode: 'API_KEY' } }
       portalDialogService.openDialog.mockReturnValue(of(dialog) as never)
       providerService.createProvider.mockReturnValue(throwError(() => 'API Error'))
 

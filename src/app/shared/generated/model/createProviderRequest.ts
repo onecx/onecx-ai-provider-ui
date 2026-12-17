@@ -13,11 +13,11 @@ import { AuthMode } from './authMode';
 
 export interface CreateProviderRequest { 
     name: string;
-    type?: ProviderType;
+    type: ProviderType;
     description?: string;
     llmUrl?: string;
     apiKey?: string;
-    authMode?: AuthMode;
+    authMode: AuthMode;
 }
 
 

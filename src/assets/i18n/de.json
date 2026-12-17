@@ -892,7 +892,9 @@
       "DESCRIPTION": "Beschreibung",
       "MODELNAME": "Modelname",
       "LLMURL": "Llm-Url",
-      "APIKEY": "API Schlüssel"
+      "APIKEY": "API Schlüssel",
+      "TYPE": "Typ",
+      "AUTH_MODE": "Auth-Modus"
     }
   },
   "PROVIDER_DETAILS": {

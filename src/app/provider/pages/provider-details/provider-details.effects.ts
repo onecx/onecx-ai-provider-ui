@@ -147,6 +147,13 @@ export class ProviderDetailsEffects {
             })
           )
         }
+        if (!details.type || !details.authMode) {
+          return of(
+            ProviderDetailsActions.providerUpdateFailed({
+              error: 'Missing provider type or auth mode'
+            })
+          )
+        }
         const updateRequest: UpdateProviderRequest = {
           modificationCount: existingDetails.modificationCount ?? 0,
           name: details.name,
