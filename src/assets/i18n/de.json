@@ -656,7 +656,8 @@
     "HEADER": "Details zu Tools (MCP)",
     "SUB_HEADER": "Anzeige der Details zu Tools (MCP)",
     "ERROR_MESSAGES": {
-      "DETAILS_LOADING_FAILED": "Details konnten nicht geladen werden."
+      "DETAILS_LOADING_FAILED": "Details konnten nicht geladen werden.",
+      "APPLICATION_SELECTOR_UNAVAILABLE": "Die Produkt- und Anwendungsauswahl ist nicht verfügbar."
     },
     "GENERAL": {
       "BACK": "Zurück",

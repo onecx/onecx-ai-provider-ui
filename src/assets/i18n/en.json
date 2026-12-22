@@ -657,7 +657,8 @@
     "HEADER": "Tools (MCP) Details",
     "SUB_HEADER": "Display Tools (MCP) details",
     "ERROR_MESSAGES": {
-      "DETAILS_LOADING_FAILED": "Loading details failed."
+      "DETAILS_LOADING_FAILED": "Loading details failed.",
+      "APPLICATION_SELECTOR_UNAVAILABLE": "The product and application selector is unavailable."
     },
     "GENERAL": {
       "BACK": "Back",

@@ -178,7 +178,8 @@ export class MCPServerSearchEffects {
         const toCreateItem: CreateToolRequest = {
           name: dialogResult.result.name,
           description: dialogResult.result.description,
-          type: ToolType.Mcp
+          type: ToolType.Mcp,
+          external: true
         }
         return this.toolService.createTool(toCreateItem).pipe(
           map(() => {

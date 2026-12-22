@@ -1,13 +1,12 @@
 import { AsyncPipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, OnInit } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core'
-import { catchError, map, Observable, of } from 'rxjs'
+import { map, Observable } from 'rxjs'
 import { PrimeIcons } from 'primeng/api'
-import { AutoCompleteCompleteEvent, AutoCompleteModule } from 'primeng/autocomplete'
 import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
 import { PasswordModule } from 'primeng/password'
@@ -16,7 +15,8 @@ import { SelectModule } from 'primeng/select'
 import { Action, AngularAcceleratorModule, BreadcrumbService, ObjectDetailItem } from '@onecx/angular-accelerator'
 import { PortalPageComponent } from '@onecx/angular-utils'
 import { UserService } from '@onecx/angular-integration-interface'
-import { ApplicationInfo, ApplicationService, AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
+import { AngularRemoteComponentsModule, SLOT_SERVICE, SlotService } from '@onecx/angular-remote-components'
+import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
 
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { selectMCPServerDetailsViewModel } from './mcpserver-details.selectors'
@@ -29,7 +29,7 @@ import { MCPServerDetailsViewModel } from './mcpserver-details.viewmodel'
     AngularAcceleratorModule,
     LetDirective,
     FloatLabelModule,
-    AutoCompleteModule,
+    AngularRemoteComponentsModule,
     InputTextModule,
     PasswordModule,
     SelectModule,
@@ -37,6 +37,7 @@ import { MCPServerDetailsViewModel } from './mcpserver-details.viewmodel'
     ReactiveFormsModule,
     PortalPageComponent
   ],
+  providers: [{ provide: SLOT_SERVICE, useExisting: SlotService }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mcpserver-details.component.html',
   styleUrls: ['./mcpserver-details.component.scss']
@@ -135,18 +136,18 @@ export class MCPServerDetailsComponent implements OnInit {
     { labelKey: 'MCPSERVER_DETAILS.FORM.TYPE_EXTERNAL', value: true }
   ]
   hasAPIKeyPermission = false
-  applications: ApplicationInfo[] = []
-  products: string[] = []
+  readonly applicationSelectorSlot = 'onecx-ai-provider-application-selector'
+  readonly applicationSelection = new EventEmitter<{ productName: string | null; appId: string | null }>()
+  applicationSelectorUnavailable = false
   private loadedProductName: string | null = null
-  productSuggestions: string[] = []
-  appSuggestions: string[] = []
 
   constructor(
     private readonly store: Store,
     private readonly breadcrumbService: BreadcrumbService,
     private readonly userService: UserService,
-    private readonly applicationService: ApplicationService,
-    private readonly destroyRef: DestroyRef
+    private readonly destroyRef: DestroyRef,
+    private readonly slotService: SlotService,
+    private readonly changeDetector: ChangeDetectorRef
   ) {
     this.formGroup = new FormGroup({
       apiKey: new FormControl(null, [Validators.maxLength(255)]),
@@ -176,16 +177,17 @@ export class MCPServerDetailsComponent implements OnInit {
         }
       })
 
-    this.applicationService
-      .getApplications()
-      .pipe(
-        catchError(() => of([] as ApplicationInfo[])),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe((applications) => {
-        this.applications = applications
-        this.products = [...new Set(applications.map((app) => app.productName).filter(Boolean))] as string[]
-      })
+    this.applicationSelection.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ productName, appId }) => {
+      const product = this.formGroup.controls['productName']
+      const app = this.formGroup.controls['appId']
+      if (product.value !== productName || app.value !== appId) {
+        product.setValue(productName)
+        app.setValue(appId)
+        product.markAsDirty()
+        app.markAsDirty()
+        this.changeDetector.markForCheck()
+      }
+    })
 
     this.viewModel$.subscribe((vm) => {
       if (!vm.editMode) {
@@ -219,6 +221,22 @@ export class MCPServerDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.slotService
+      .init()
+      .then(() => {
+        this.slotService
+          .isSomeComponentDefinedForSlot(this.applicationSelectorSlot)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((defined) => {
+            this.applicationSelectorUnavailable = !defined
+            this.changeDetector.markForCheck()
+          })
+      })
+      .catch((error) => {
+        console.error('Failed to initialize the application selector slot', error)
+        this.applicationSelectorUnavailable = true
+        this.changeDetector.markForCheck()
+      })
     this.breadcrumbService.setItems([
       {
         titleKey: 'MCPSERVER_DETAILS.BREADCRUMB',
@@ -230,24 +248,6 @@ export class MCPServerDetailsComponent implements OnInit {
 
   edit() {
     this.store.dispatch(MCPServerDetailsActions.editButtonClicked())
-  }
-
-  searchProducts(event: AutoCompleteCompleteEvent) {
-    this.productSuggestions = this.matching(this.products, event.query)
-  }
-
-  searchApps(event: AutoCompleteCompleteEvent) {
-    const productName = this.formGroup.get('productName')?.value
-    const appIds = this.applications
-      .filter((app) => !productName || app.productName === productName)
-      .map((app) => app.appId)
-      .filter((appId): appId is string => !!appId)
-    this.appSuggestions = this.matching([...new Set(appIds)], event.query)
-  }
-
-  private matching(values: string[], query: string): string[] {
-    const normalized = (query ?? '').toLowerCase()
-    return values.filter((value) => value.toLowerCase().includes(normalized))
   }
 
   private onServerTypeChanged(external: boolean) {
