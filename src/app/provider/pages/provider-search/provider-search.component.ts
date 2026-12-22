@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, Inject, LOCALE_ID, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, LOCALE_ID, OnInit, inject } from '@angular/core'
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Store } from '@ngrx/store'
 import { TranslateModule } from '@ngx-translate/core'
@@ -43,19 +43,17 @@ import { ProviderSearchViewModel } from './provider-search.viewmodel'
   styleUrls: ['./provider-search.component.scss']
 })
 export class ProviderSearchComponent implements OnInit {
+  private readonly breadcrumbService = inject(BreadcrumbService)
+  private readonly store = inject(Store)
+  private readonly formBuilder = inject(FormBuilder)
+  readonly locale = inject(LOCALE_ID)
+  private readonly exportDataService = inject(ExportDataService)
+
   viewModel$!: Observable<ProviderSearchViewModel>
   headerActions$!: Observable<Action[]>
   public ProviderSearchFormGroup!: FormGroup
   diagramColumnId = 'type'
   diagramColumn$!: Observable<DataTableColumn>
-
-  constructor(
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly store: Store,
-    private readonly formBuilder: FormBuilder,
-    @Inject(LOCALE_ID) public readonly locale: string,
-    private readonly exportDataService: ExportDataService
-  ) {}
 
   ngOnInit() {
     this.viewModel$ = this.store.select(selectProviderSearchViewModel)

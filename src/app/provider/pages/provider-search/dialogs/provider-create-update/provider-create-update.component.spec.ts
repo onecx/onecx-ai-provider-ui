@@ -1,14 +1,13 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 
-import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER } from '@onecx/angular-utils'
-import { BreadcrumbService, AngularAcceleratorModule } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER } from '@onecx/angular-utils'
 
 import { ProviderCreateUpdateComponent } from './provider-create-update.component'
 
@@ -34,23 +33,17 @@ describe('ProviderCreateUpdateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        FormsModule,
-        ProviderCreateUpdateComponent,
-        ReactiveFormsModule,
-        LetDirective,
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ProviderCreateUpdateComponent],
       providers: [
         BreadcrumbService,
-        { provide: ActivatedRoute, useValue: mockActivatedRoute },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideUserServiceMock(),
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
         {
           provide: HAS_PERMISSION_CHECKER,
           useClass: AlwaysGrantPermissionChecker
@@ -58,6 +51,8 @@ describe('ProviderCreateUpdateComponent', () => {
       ]
     }).compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     fixture = TestBed.createComponent(ProviderCreateUpdateComponent)
     component = fixture.componentInstance
     fixture.detectChanges()

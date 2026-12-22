@@ -1,14 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { RouterModule } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
+import { provideRouter } from '@angular/router'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
-import { TranslateModule } from '@ngx-translate/core'
-import { CardModule } from 'primeng/card'
+import { TranslateService } from '@ngx-translate/core'
 import { of } from 'rxjs'
 
-import { PortalPageComponent } from '@onecx/angular-utils'
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { DashboardComponent } from './dashboard.component'
 import { selectDashboardViewModel } from './dashboard.selectors'
@@ -22,17 +20,20 @@ describe('DashboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        DashboardComponent,
-        LetDirective,
-        RouterModule.forRoot([]),
-        TranslateModule.forRoot(),
-        AngularAcceleratorModule,
-        PortalPageComponent,
-        CardModule
-      ],
-      providers: [provideMockStore()]
+      imports: [DashboardComponent],
+      providers: [
+        provideRouter([]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
+        { provide: BreadcrumbService, useValue: { setItems: jest.fn() } },
+        provideMockStore()
+      ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     store = TestBed.inject(MockStore)
     jest.spyOn(store, 'select').mockReturnValue(of(mockViewModel))

@@ -1,4 +1,4 @@
-import { Component, ElementRef } from '@angular/core'
+import { Component, ElementRef, Injector, runInInjectionContext } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { SelectModule } from 'primeng/select'
 import { PrimeSelectDescribedByDirective } from './prime-select-describedby.directive'
@@ -55,7 +55,10 @@ describe('PrimeSelectDescribedByDirective', () => {
     const combobox = document.createElement('div')
     combobox.setAttribute('role', 'combobox')
     host.appendChild(combobox)
-    const directive = new PrimeSelectDescribedByDirective(new ElementRef(host))
+    const directive = runInInjectionContext(
+      Injector.create({ providers: [{ provide: ElementRef, useValue: new ElementRef(host) }] }),
+      () => new PrimeSelectDescribedByDirective()
+    )
     directive.appDescribedBy = 'model_config_legacy_warning'
 
     directive.ngAfterViewInit()
@@ -64,7 +67,12 @@ describe('PrimeSelectDescribedByDirective', () => {
   })
 
   it('does nothing when the PrimeNG combobox is not yet rendered', () => {
-    const directive = new PrimeSelectDescribedByDirective(new ElementRef(document.createElement('p-select')))
+    const directive = runInInjectionContext(
+      Injector.create({
+        providers: [{ provide: ElementRef, useValue: new ElementRef(document.createElement('p-select')) }]
+      }),
+      () => new PrimeSelectDescribedByDirective()
+    )
     directive.appDescribedBy = 'model_config_legacy_warning'
 
     expect(() => directive.ngAfterViewInit()).not.toThrow()
@@ -76,7 +84,10 @@ describe('PrimeSelectDescribedByDirective', () => {
     combobox.setAttribute('role', 'combobox')
     combobox.setAttribute('aria-describedby', 'model_config_legacy_warning')
     host.appendChild(combobox)
-    const directive = new PrimeSelectDescribedByDirective(new ElementRef(host))
+    const directive = runInInjectionContext(
+      Injector.create({ providers: [{ provide: ElementRef, useValue: new ElementRef(host) }] }),
+      () => new PrimeSelectDescribedByDirective()
+    )
     directive.appDescribedBy = null
 
     directive.ngAfterViewInit()

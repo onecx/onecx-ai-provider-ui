@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { isDevMode, NgModule } from '@angular/core'
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { LetDirective } from '@ngrx/component'
@@ -6,14 +6,15 @@ import { EffectsModule } from '@ngrx/effects'
 import { StoreRouterConnectingModule } from '@ngrx/router-store'
 import { StoreModule } from '@ngrx/store'
 import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools'
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core'
+import { provideMissingTranslationHandler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core'
 
 import {
-  createTranslateLoader,
+  MultiLanguageMissingTranslationHandler,
+  OnecxTranslateLoader,
   provideTranslationPathFromMeta,
-  provideThemeConfig,
   provideTranslationConnectionService
 } from '@onecx/angular-utils'
+import { provideThemeConfig } from '@onecx/angular-utils/theme/primeng'
 import { AngularAuthModule } from '@onecx/angular-auth'
 import { AngularAcceleratorModule, providePortalDialogService } from '@onecx/angular-accelerator'
 import { APP_CONFIG, AppStateService, ConfigurationService } from '@onecx/angular-integration-interface'
@@ -45,19 +46,16 @@ import { LabelResolver } from './shared/label.resolver'
       traceLimit: 75
     }),
     EffectsModule.forRoot([]),
-    AngularAcceleratorModule,
-    TranslateModule.forRoot({
-      extend: true,
-      loader: {
-        provide: TranslateLoader,
-        useFactory: createTranslateLoader,
-        deps: [HttpClient, AppStateService]
-      }
-    })
+    AngularAcceleratorModule
   ],
   providers: [
     LabelResolver,
     providePortalDialogService(),
+    provideTranslateService({
+      fallbackLang: 'en',
+      loader: provideTranslateLoader(OnecxTranslateLoader),
+      missingTranslationHandler: provideMissingTranslationHandler(MultiLanguageMissingTranslationHandler)
+    }),
     provideHttpClient(withInterceptorsFromDi()),
     { provide: APP_CONFIG, useValue: environment },
     {

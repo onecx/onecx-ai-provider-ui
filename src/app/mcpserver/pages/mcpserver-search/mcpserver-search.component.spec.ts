@@ -2,19 +2,16 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { FormBuilder, FormGroup } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { ofType } from '@ngrx/effects'
-import { Store, StoreModule } from '@ngrx/store'
+import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { DialogService } from 'primeng/dynamicdialog'
 import { firstValueFrom } from 'rxjs'
 
-import { AngularAcceleratorModule, ColumnType, DiagramType } from '@onecx/angular-accelerator'
+import { ColumnType, DiagramType } from '@onecx/angular-accelerator'
 import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
 
@@ -25,6 +22,7 @@ import { MCPServerSearchHarness } from './mcpserver-search.harness'
 import { initialState } from './mcpserver-search.reducers'
 import { selectMCPServerSearchViewModel } from './mcpserver-search.selectors'
 import { MCPServerSearchViewModel } from './mcpserver-search.viewmodel'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 describe('MCPServerSearchComponent', () => {
   const origAddEventListener = window.addEventListener
@@ -40,14 +38,11 @@ describe('MCPServerSearchComponent', () => {
   }
 
   window.postMessage = (m: any) => {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     listeners.forEach((l) =>
       l({
         data: m,
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        stopImmediatePropagation: () => {},
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        stopPropagation: () => {}
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     )
   }
@@ -98,23 +93,15 @@ describe('MCPServerSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        LetDirective,
-        MCPServerSearchComponent,
-        ReactiveFormsModule,
-        StoreModule.forRoot({}),
-        FormsModule,
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en'),
-        NoopAnimationsModule
-      ],
+      imports: [MCPServerSearchComponent],
       providers: [
         ...providePermissionService(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         DialogService,
         provideMockStore({
           initialState: { mcpserver: { search: initialState } }
@@ -128,6 +115,9 @@ describe('MCPServerSearchComponent', () => {
         }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {

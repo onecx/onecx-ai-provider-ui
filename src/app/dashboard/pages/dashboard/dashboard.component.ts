@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core'
 import { RouterModule } from '@angular/router'
 import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
@@ -28,7 +28,10 @@ interface DashboardPanel {
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
-  viewModel$: Observable<DashboardViewModel>
+  private readonly store = inject(Store)
+  private readonly breadcrumbService = inject(BreadcrumbService)
+
+  readonly viewModel$: Observable<DashboardViewModel> = this.store.select(selectDashboardViewModel)
   readonly navigationPanels: DashboardPanel[] = [
     {
       titleKey: 'DASHBOARD.PANELS.AGENT.TITLE',
@@ -73,13 +76,6 @@ export class DashboardComponent implements OnInit {
     //   icon: 'pi pi-cog'
     // }
   ]
-
-  constructor(
-    private readonly store: Store,
-    private readonly breadcrumbService: BreadcrumbService
-  ) {
-    this.viewModel$ = this.store.select(selectDashboardViewModel)
-  }
 
   ngOnInit(): void {
     this.breadcrumbService.setItems([

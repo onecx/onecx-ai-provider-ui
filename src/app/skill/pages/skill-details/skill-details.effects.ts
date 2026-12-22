@@ -156,7 +156,7 @@ export class SkillDetailsEffects {
             }
           )
           .pipe(
-            map((state): [DialogState<unknown>, Skill | undefined] => {
+            map((state): [DialogState<unknown> | null, Skill | undefined] => {
               return [state, itemToDelete]
             })
           )

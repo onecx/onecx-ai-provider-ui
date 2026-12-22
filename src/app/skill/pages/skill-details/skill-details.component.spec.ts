@@ -2,26 +2,19 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { ReactiveFormsModule } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
-import { TranslatePipe } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { PrimeIcons } from 'primeng/api'
 import { of, firstValueFrom } from 'rxjs'
 
-import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock, UserServiceMock } from '@onecx/angular-integration-interface/mocks'
-import {
-  HAS_PERMISSION_CHECKER,
-  PermissionService,
-  PortalPageComponent,
-  TranslationConnectionService
-} from '@onecx/angular-utils'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { HAS_PERMISSION_CHECKER, PermissionService, TranslationConnectionService } from '@onecx/angular-utils'
 
 // ACTION D11: Add missing imports here
 import { skillDetailsActions } from './skill-details.actions'
@@ -48,8 +41,8 @@ describe('SkillDetailsComponent', () => {
     listeners.forEach((l) =>
       (l as (event: { data: unknown; stopImmediatePropagation: () => void; stopPropagation: () => void }) => void)({
         data: m,
-        stopImmediatePropagation: () => {}, // eslint-disable-line @typescript-eslint/no-empty-function
-        stopPropagation: () => {} // eslint-disable-line @typescript-eslint/no-empty-function
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     )
   }
@@ -80,22 +73,16 @@ describe('SkillDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        SkillDetailsComponent,
-        AngularAcceleratorModule,
-        PortalPageComponent,
-        LetDirective,
-        ReactiveFormsModule,
-        NoopAnimationsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [SkillDetailsComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideNoopAnimations(),
         PermissionService,
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { skill: { details: initialState } }
         }),
@@ -112,6 +99,9 @@ describe('SkillDetailsComponent', () => {
         }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {

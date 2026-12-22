@@ -30,7 +30,7 @@ export const MCPServerDetailsActions = createActionGroup({
     'cancel edit confirm clicked': emptyProps(),
     'edit button clicked': emptyProps(),
     'save button clicked': props<{
-      details: MCPServer
+      details: Partial<MCPServer>
     }>(),
     'cancel button clicked': props<{
       dirty: boolean

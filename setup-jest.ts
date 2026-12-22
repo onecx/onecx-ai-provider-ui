@@ -24,18 +24,18 @@ Object.defineProperty(globalThis, 'matchMedia', {
   }))
 })
 
-// @ts-expect-error https://thymikee.github.io/jest-preset-angular/docs/getting-started/test-environment
-globalThis.ngJest = {
-  testEnvironmentOptions: {
-    errorOnUnknownElements: true,
-    errorOnUnknownProperties: true
-  }
-}
-
 // setup-jest.ts
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone'
+import { BroadcastChannelMock } from '@onecx/accelerator'
 
-setupZoneTestEnv()
+setupZoneTestEnv({
+  errorOnUnknownElements: true,
+  errorOnUnknownProperties: true
+})
+
+BroadcastChannelMock.listeners = {}
+BroadcastChannelMock.asyncCalls = false
+globalThis.BroadcastChannel = BroadcastChannelMock as unknown as typeof BroadcastChannel
 
 /* fixes a bug with jsdom: ignoring this error message in log */
 const originalConsoleError = console.error
@@ -50,13 +50,12 @@ console.error = (message, ...optionalParams) => {
   originalConsoleError(message, ...optionalParams)
 }
 
-if (!globalThis.ResizeObserver) {
-  globalThis.ResizeObserver = class ResizeObserver {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    observe() {}
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    unobserve() {}
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    disconnect() {}
-  }
+class ResizeObserverMock {
+  observe = jest.fn()
+  unobserve = jest.fn()
+  disconnect = jest.fn()
 }
+Object.defineProperty(globalThis, 'ResizeObserver', {
+  writable: true,
+  value: ResizeObserverMock
+})

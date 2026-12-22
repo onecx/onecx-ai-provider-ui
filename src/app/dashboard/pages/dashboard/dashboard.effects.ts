@@ -1,20 +1,14 @@
-import { Injectable, SkipSelf } from '@angular/core'
-import { ActivatedRoute, Router } from '@angular/router'
+import { Injectable, inject } from '@angular/core'
 import { Actions, createEffect } from '@ngrx/effects'
-import { Action, Store } from '@ngrx/store'
+import { Action } from '@ngrx/store'
 import { tap } from 'rxjs'
 
 import { PortalMessageService } from '@onecx/angular-integration-interface'
 
 @Injectable()
 export class DashboardEffects {
-  constructor(
-    private readonly actions$: Actions,
-    @SkipSelf() private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly store: Store,
-    private readonly messageService: PortalMessageService
-  ) {}
+  private readonly actions$ = inject(Actions)
+  private readonly messageService = inject(PortalMessageService)
 
   errorMessages: { action: Action; key: string }[] = []
 

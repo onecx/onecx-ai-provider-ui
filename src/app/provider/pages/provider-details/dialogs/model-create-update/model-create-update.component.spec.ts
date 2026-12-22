@@ -1,17 +1,63 @@
 import { EventEmitter } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
-import { DialogContentComponent, DialogState, PortalDialogServiceData } from '@onecx/angular-accelerator'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { TranslateService } from '@ngx-translate/core'
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+
+import { DialogContentComponent, DialogState, PortalDialogServiceData } from '@onecx/angular-accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+
 import { Model, Provider, ProviderType } from 'src/app/shared/generated'
 import { ModelCreateUpdateComponent } from './model-create-update.component'
 
 describe('ModelCreateUpdateComponent', () => {
-  describe('inside the portal dialog', () => {
-    let buttonClicked: EventEmitter<DialogState<unknown>>
-    let dialogRef: DynamicDialogRef
+  let buttonClicked: EventEmitter<DialogState<unknown>>
+  let dialogRef: DynamicDialogRef
 
+  beforeEach(async () => {
+    buttonClicked = new EventEmitter<DialogState<unknown>>()
+    dialogRef = new DynamicDialogRef()
+    const portalDialogServiceData: PortalDialogServiceData = {
+      buttonClicked$: buttonClicked,
+      primaryButtonEnabled$: new EventEmitter<boolean>(),
+      secondaryButtonEnabled$: new EventEmitter<boolean>(),
+      customButtonEnabled$: new EventEmitter<{ id: string; enabled: boolean }>()
+    }
+
+    await TestBed.configureTestingModule({
+      declarations: [DialogContentComponent],
+      imports: [ModelCreateUpdateComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
+        { provide: DynamicDialogRef, useValue: dialogRef },
+        {
+          provide: DynamicDialogConfig,
+          useValue: {
+            data: {
+              component: ModelCreateUpdateComponent,
+              componentData: {
+                vm: {
+                  model: { id: 'm1', modelIdentifier: 'gpt-4' },
+                  provider: { type: ProviderType.Openai }
+                }
+              },
+              portalDialogServiceData
+            }
+          }
+        }
+      ]
+    }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
+    translate.use('en')
+  })
+
+  describe('inside the portal dialog', () => {
     beforeAll(() => {
       // jsdom does not implement the scrolling API used when PrimeNG opens a select.
       HTMLElement.prototype.scrollIntoView = jest.fn()
@@ -19,51 +65,6 @@ describe('ModelCreateUpdateComponent', () => {
 
     afterAll(() => {
       Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
-    })
-
-    beforeEach(async () => {
-      buttonClicked = new EventEmitter<DialogState<unknown>>()
-      dialogRef = new DynamicDialogRef()
-      const portalDialogServiceData: PortalDialogServiceData = {
-        buttonClicked$: buttonClicked,
-        primaryButtonEnabled$: new EventEmitter<boolean>(),
-        secondaryButtonEnabled$: new EventEmitter<boolean>(),
-        customButtonEnabled$: new EventEmitter<{ id: string; enabled: boolean }>()
-      }
-      await TestBed.configureTestingModule({
-        declarations: [DialogContentComponent],
-        imports: [
-          ModelCreateUpdateComponent,
-          NoopAnimationsModule,
-          TranslateTestingModule.withTranslations({
-            en: {
-              PROVIDER_DETAILS: {
-                MODELS: {
-                  API_OPTIONS: { 'chat-completions': 'Chat Completions', responses: 'Responses' }
-                }
-              }
-            }
-          })
-        ],
-        providers: [
-          { provide: DynamicDialogRef, useValue: dialogRef },
-          {
-            provide: DynamicDialogConfig,
-            useValue: {
-              data: {
-                component: ModelCreateUpdateComponent,
-                componentData: {
-                  vm: {
-                    model: { id: 'm1', modelIdentifier: 'gpt-4' },
-                    provider: { type: ProviderType.Openai }
-                  }
-                },
-                portalDialogServiceData
-              }
-            }
-          }
-        ]
-      }).compileComponents()
     })
 
     it('returns the edited model when the portal Save button is clicked', () => {
@@ -256,24 +257,7 @@ describe('ModelCreateUpdateComponent', () => {
     expect(component.dialogResult?.modelConfig).toBe('{}')
   })
 
-  it('renders a warning and default controls for unsupported legacy configuration, then saves supported settings', async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        ModelCreateUpdateComponent,
-        TranslateTestingModule.withTranslations({
-          en: {
-            PROVIDER_DETAILS: {
-              MODELS: {
-                LEGACY_CONFIG_WARNING: 'Legacy configuration is not applied',
-                IDENTIFIER_VALIDATION:
-                  'A non-blank model identifier of at most 255 characters is required to enable Save.',
-                API_OPTIONS: { 'chat-completions': 'Chat Completions', responses: 'Responses' }
-              }
-            }
-          }
-        })
-      ]
-    }).compileComponents()
+  it('renders a warning and default controls for unsupported legacy configuration, then saves supported settings', () => {
     const fixture = TestBed.createComponent(ModelCreateUpdateComponent)
     fixture.componentRef.setInput('vm', {
       model: {
@@ -285,7 +269,7 @@ describe('ModelCreateUpdateComponent', () => {
     fixture.detectChanges()
     const element: HTMLElement = fixture.nativeElement
     expect(element.querySelector('#model_config_legacy_warning')?.textContent).toContain(
-      'Legacy configuration is not applied'
+      'The existing model configuration is malformed or unsupported'
     )
     expect(element.querySelector('#model_api')).not.toBeNull()
     expect(element.querySelector('#model_api')?.getAttribute('aria-describedby')).toBe('model_config_legacy_warning')
@@ -308,24 +292,7 @@ describe('ModelCreateUpdateComponent', () => {
     )
   })
 
-  it('associates the configuration size error with its reasoning effort input', async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        ModelCreateUpdateComponent,
-        TranslateTestingModule.withTranslations({
-          en: {
-            PROVIDER_DETAILS: {
-              MODELS: {
-                API_OPTIONS: { 'chat-completions': 'Chat Completions', responses: 'Responses' },
-                CONFIGURATION_TOO_LONG: 'Configuration exceeds the 255-character storage limit.',
-                IDENTIFIER_VALIDATION:
-                  'A non-blank model identifier of at most 255 characters is required to enable Save.'
-              }
-            }
-          }
-        })
-      ]
-    }).compileComponents()
+  it('associates the configuration size error with its reasoning effort input', () => {
     const fixture = TestBed.createComponent(ModelCreateUpdateComponent)
     fixture.componentRef.setInput('vm', {
       model: {

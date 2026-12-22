@@ -1,18 +1,15 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { ReactiveFormsModule } from '@angular/forms'
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom } from 'rxjs'
 
 import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
-import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
 
@@ -23,14 +20,13 @@ import { selectProviderDetailsViewModel } from './provider-details.selectors'
 import { ProviderDetailsViewModel } from './provider-details.viewmodel'
 import { ProviderSearchActions } from '../provider-search/provider-search.actions'
 import { ProviderDetailsActions } from './provider-details.actions'
-import { Model } from 'src/app/shared/generated'
+import { Model, ProviderType, AuthMode } from 'src/app/shared/generated'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 describe('ProviderDetailsComponent', () => {
   const origAddEventListener = window.addEventListener
   const origPostMessage = window.postMessage
 
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  /* eslint-disable @typescript-eslint/no-empty-function */
   let listeners: any[] = []
   window.addEventListener = (_type: any, listener: any) => {
     listeners.push(listener)
@@ -44,14 +40,11 @@ describe('ProviderDetailsComponent', () => {
     for (const listener of listeners) {
       listener({
         data: m,
-        stopImmediatePropagation: () => {},
-        stopPropagation: () => {}
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     }
   }
-  /* eslint-enable @typescript-eslint/no-explicit-any */
-  /* eslint-enable @typescript-eslint/no-empty-function */
-
   afterAll(() => {
     window.addEventListener = origAddEventListener
     window.postMessage = origPostMessage
@@ -60,7 +53,6 @@ describe('ProviderDetailsComponent', () => {
   let component: ProviderDetailsComponent
   let fixture: ComponentFixture<ProviderDetailsComponent>
   let store: MockStore<Store>
-  let breadcrumbService: BreadcrumbService
   let ProviderDetails: ProviderDetailsHarness
 
   const mockActivatedRoute = {
@@ -74,8 +66,8 @@ describe('ProviderDetailsComponent', () => {
       name: 'Test name',
       description: 'Test description',
       llmUrl: 'Test llmUrl',
-      type: 'OPENAI',
-      authMode: 'API_KEY',
+      type: ProviderType.Openai,
+      authMode: AuthMode.ApiKey,
       apiKey: 'TestAPIKey'
     } as any,
     models: [],
@@ -88,18 +80,13 @@ describe('ProviderDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        LetDirective,
-        ProviderDetailsComponent,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ProviderDetailsComponent],
       providers: [
         ...providePermissionService(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { Provider: { details: initialState } }
         }),
@@ -114,6 +101,9 @@ describe('ProviderDetailsComponent', () => {
         }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {
@@ -128,7 +118,6 @@ describe('ProviderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(ProviderDetailsComponent)
     component = fixture.componentInstance
-    breadcrumbService = TestBed.inject(BreadcrumbService)
     fixture.detectChanges()
     ProviderDetails = await TestbedHarnessEnvironment.harnessForFixture(fixture, ProviderDetailsHarness)
   })
@@ -211,8 +200,8 @@ describe('ProviderDetailsComponent', () => {
         name: 'Test name',
         description: 'Test description',
         llmUrl: 'Test llmUrl',
-        type: 'OPENAI',
-        authMode: 'API_KEY',
+        type: ProviderType.Openai,
+        authMode: AuthMode.ApiKey,
         apiKey: 'TestAPIKey'
       })
     })
@@ -345,8 +334,8 @@ describe('ProviderDetailsComponent', () => {
         name: 'Provider One',
         description: 'Desc',
         llmUrl: 'http://llm',
-        type: 'OPENAI',
-        authMode: 'API_KEY',
+        type: ProviderType.Openai,
+        authMode: AuthMode.ApiKey,
         apiKey: 'secret'
       })
 
@@ -520,7 +509,7 @@ describe('ProviderDetailsComponent', () => {
 
     it('should not throw when apiKey control is missing during async permission deny', fakeAsync(() => {
       jest.spyOn(component['user'], 'hasPermission').mockReturnValue(Promise.resolve(false))
-      component.formGroup.removeControl('apiKey')
+      ;(component.formGroup as any).removeControl('apiKey')
 
       expect(() => {
         component.toggleEditMode(true)
@@ -531,8 +520,8 @@ describe('ProviderDetailsComponent', () => {
 
   describe('apiKey control safety', () => {
     it('should safely call disable on apiKey control if it exists', () => {
-      const userMock = { hasPermission: () => false }
-      const component = new ProviderDetailsComponent(store, breadcrumbService, userMock as any)
+      const component = TestBed.createComponent(ProviderDetailsComponent).componentInstance
+      jest.spyOn(component['user'], 'hasPermission').mockReturnValue(false as unknown as Promise<boolean>)
       const apiKeyControl = component.formGroup.get('apiKey')
       const disableSpy = apiKeyControl ? jest.spyOn(apiKeyControl, 'disable') : jest.fn()
       component.toggleEditMode(true)
@@ -540,9 +529,8 @@ describe('ProviderDetailsComponent', () => {
     })
 
     it('should not throw if apiKey control does not exist', () => {
-      const userMock = { hasPermission: () => false }
-      const component = new ProviderDetailsComponent(store, breadcrumbService, userMock as any)
-      component.formGroup.removeControl('apiKey')
+      const component = TestBed.createComponent(ProviderDetailsComponent).componentInstance
+      ;(component.formGroup as any).removeControl('apiKey')
       expect(() => component.toggleEditMode(true)).not.toThrow()
     })
   })

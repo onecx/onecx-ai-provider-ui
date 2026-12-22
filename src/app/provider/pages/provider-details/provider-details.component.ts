@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common'
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core'
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms'
 import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
@@ -48,26 +48,22 @@ import { ProviderSearchActions } from '../provider-search/provider-search.action
   styleUrls: ['./provider-details.component.scss']
 })
 export class ProviderDetailsComponent implements OnInit {
+  private readonly store = inject(Store)
+  private readonly breadcrumbService = inject(BreadcrumbService)
+  private readonly user = inject(UserService)
+
   viewModel$!: Observable<ProviderDetailsViewModel>
   headerActions$!: Observable<Action[]>
-  public formGroup: FormGroup
+  public formGroup = new FormGroup({
+    name: new FormControl<string | null>(null, [Validators.maxLength(255)]),
+    description: new FormControl<string | null>(null, [Validators.maxLength(255)]),
+    llmUrl: new FormControl<string | null>(null, [Validators.maxLength(255)]),
+    type: new FormControl<ProviderType | null>(null),
+    authMode: new FormControl<AuthMode | null>(null),
+    apiKey: new FormControl<string | null>(null, [Validators.maxLength(255)])
+  })
   readonly providerTypeOptions = Object.values(ProviderType)
   readonly authModeOptions = Object.values(AuthMode)
-
-  constructor(
-    private readonly store: Store,
-    private readonly breadcrumbService: BreadcrumbService,
-    private readonly user: UserService
-  ) {
-    this.formGroup = new FormGroup({
-      name: new FormControl(null, [Validators.maxLength(255)]),
-      description: new FormControl(null, [Validators.maxLength(255)]),
-      llmUrl: new FormControl(null, [Validators.maxLength(255)]),
-      type: new FormControl<ProviderType | null>(null),
-      authMode: new FormControl<AuthMode | null>(null),
-      apiKey: new FormControl(null, [Validators.maxLength(255)])
-    })
-  }
 
   ngOnInit(): void {
     this.viewModel$ = this.store.select(selectProviderDetailsViewModel)

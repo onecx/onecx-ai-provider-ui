@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, Router } from '@angular/router'
-import { Actions } from '@ngrx/effects'
 import { provideMockActions } from '@ngrx/effects/testing'
-import { Action, Store } from '@ngrx/store'
+import { Action } from '@ngrx/store'
 import { provideMockStore } from '@ngrx/store/testing'
 import { ReplaySubject } from 'rxjs'
 import { take } from 'rxjs/operators'
@@ -27,14 +26,10 @@ describe('DashboardEffects', () => {
 
     await TestBed.configureTestingModule({
       providers: [
-        {
-          provide: DashboardEffects,
-          useFactory: (actions: Actions, router: Router, store: Store, portalMessageService: PortalMessageService) =>
-            new DashboardEffects(actions, {} as ActivatedRoute, router, store, portalMessageService),
-          deps: [Actions, Router, Store, PortalMessageService]
-        },
+        DashboardEffects,
         provideMockStore(),
         provideMockActions(() => actions$),
+        { provide: ActivatedRoute, useValue: {} },
         { provide: Router, useValue: {} },
         { provide: PortalMessageService, useValue: messageService }
       ]

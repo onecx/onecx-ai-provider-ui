@@ -2,32 +2,20 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { FormGroup, ReactiveFormsModule } from '@angular/forms'
-import { By } from '@angular/platform-browser'
+import { FormGroup } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { of, firstValueFrom } from 'rxjs'
 
 import { PrimeIcons } from 'primeng/api'
-import { AutoCompleteModule } from 'primeng/autocomplete'
-import { ButtonModule } from 'primeng/button'
-import { MultiSelectModule } from 'primeng/multiselect'
-import { SelectModule } from 'primeng/select'
-import { TabViewModule } from 'primeng/tabview'
 
-import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock, UserServiceMock } from '@onecx/angular-integration-interface/mocks'
-import {
-  HAS_PERMISSION_CHECKER,
-  PermissionService,
-  PortalPageComponent,
-  TranslationConnectionService
-} from '@onecx/angular-utils'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { HAS_PERMISSION_CHECKER, PermissionService, TranslationConnectionService } from '@onecx/angular-utils'
 
 import { AgentFilterKeyEnum, AgentConfigurationVersion, AgentGroupService, AgentStatus } from 'src/app/shared/generated'
 import { agentDetailsActions } from './agent-details.actions'
@@ -68,8 +56,8 @@ describe('AgentDetailsComponent', () => {
     listeners.forEach((l) =>
       (l as (event: { data: unknown; stopImmediatePropagation: () => void; stopPropagation: () => void }) => void)({
         data: m,
-        stopImmediatePropagation: () => {}, // eslint-disable-line @typescript-eslint/no-empty-function
-        stopPropagation: () => {} // eslint-disable-line @typescript-eslint/no-empty-function
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     )
   }
@@ -125,26 +113,15 @@ describe('AgentDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AgentDetailsComponent,
-        AngularAcceleratorModule,
-        PortalPageComponent,
-        LetDirective,
-        TabViewModule,
-        SelectModule,
-        MultiSelectModule,
-        AutoCompleteModule,
-        ButtonModule,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [AgentDetailsComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         PermissionService,
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { agent: { details: initialState } }
         }),
@@ -162,6 +139,9 @@ describe('AgentDetailsComponent', () => {
         { provide: AgentGroupService, useValue: agentGroupService }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {
@@ -615,8 +595,8 @@ describe('AgentDetailsComponent', () => {
     toolRulesTab.click()
     fixture.detectChanges()
 
-    const toolRulesSelector = fixture.debugElement.query(By.css('#agent_detail_tool_rules_tool'))
-    expect(toolRulesSelector.componentInstance.disabled).toBe(false)
+    const toolRulesSelector = fixture.nativeElement.querySelector('#agent_detail_tool_rules_tool') as HTMLElement
+    expect(toolRulesSelector.getAttribute('aria-disabled')).toBe('false')
   })
 
   it('should disable detail textareas when editMode is false', () => {
@@ -798,7 +778,7 @@ describe('AgentDetailsComponent', () => {
 
     it('should block saving voice without a language and report an error', () => {
       jest.spyOn(store, 'dispatch')
-      const messageError = jest.spyOn(component['messageService'], 'error').mockImplementation(() => {})
+      const messageError = jest.spyOn(component['messageService'], 'error').mockImplementation(() => undefined)
       component.formGroup.patchValue({ voiceEnabled: true, languageCode: null })
 
       component.save()
@@ -811,7 +791,7 @@ describe('AgentDetailsComponent', () => {
 
     it('should allow saving when voice is disabled and no language is set', () => {
       jest.spyOn(store, 'dispatch')
-      const messageError = jest.spyOn(component['messageService'], 'error').mockImplementation(() => {})
+      const messageError = jest.spyOn(component['messageService'], 'error').mockImplementation(() => undefined)
       component.formGroup.patchValue({ voiceEnabled: false, languageCode: null })
 
       component.save()

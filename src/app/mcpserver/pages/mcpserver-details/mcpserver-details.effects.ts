@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core'
+import { Injectable, inject } from '@angular/core'
 import { Router } from '@angular/router'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 import { concatLatestFrom } from '@ngrx/operators'
@@ -20,14 +20,12 @@ import { mcpserverDetailsSelectors } from './mcpserver-details.selectors'
 
 @Injectable()
 export class MCPServerDetailsEffects {
-  constructor(
-    private readonly actions$: Actions,
-    private readonly toolService: ToolService,
-    private readonly router: Router,
-    private readonly store: Store,
-    private readonly messageService: PortalMessageService,
-    private readonly portalDialogService: PortalDialogService
-  ) {}
+  private readonly actions$ = inject(Actions)
+  private readonly toolService = inject(ToolService)
+  private readonly router = inject(Router)
+  private readonly store = inject(Store)
+  private readonly messageService = inject(PortalMessageService)
+  private readonly portalDialogService = inject(PortalDialogService)
 
   navigatedToDetailsPage$ = createEffect(() => {
     return this.actions$.pipe(
@@ -141,7 +139,7 @@ export class MCPServerDetailsEffects {
             }
           )
           .pipe(
-            map((state): [DialogState<unknown>, MCPServer | undefined] => {
+            map((state): [DialogState<unknown> | null, MCPServer | undefined] => {
               return [state, itemToDelete]
             })
           )

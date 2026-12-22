@@ -125,7 +125,7 @@ describe('agentSearchReducer', () => {
     jest.spyOn(agentSearchCriteriasSchema, 'safeParse').mockReturnValue({
       success: false,
       error: new ZodError([])
-    })
+    } as any)
     const preState = { ...reducers.initialState, criteria: { name: 'bar' }, searchLoadingIndicator: true }
     const action = routerNavigatedAction({
       payload: { routerState: { root: { queryParams: { name: 'bar' } } } } as any

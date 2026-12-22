@@ -1,26 +1,20 @@
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { PrimeIcons } from 'primeng/api'
 import { of, firstValueFrom } from 'rxjs'
 
-import { provideUserServiceMock } from '@onecx/angular-integration-interface/mocks'
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
-import { AlwaysGrantPermissionChecker, HAS_PERMISSION_CHECKER, providePermissionService } from '@onecx/angular-utils'
 import { BreadcrumbService } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { SlotService } from '@onecx/angular-remote-components'
 import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
 
+import { AuthMode, ExecutionPolicy } from 'src/app/shared/generated'
 import { MCPServerDetailsActions } from './mcpserver-details.actions'
 import { MCPServerDetailsComponent } from './mcpserver-details.component'
 import { MCPServerDetailsHarness } from './mcpserver-details.harness'
@@ -51,14 +45,11 @@ describe('MCPServerDetailsComponent', () => {
   }
 
   window.postMessage = (m: any) => {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     listeners.forEach((l) =>
       l({
         data: m,
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        stopImmediatePropagation: () => {},
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        stopPropagation: () => {}
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     )
   }
@@ -100,22 +91,15 @@ describe('MCPServerDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AngularAcceleratorModule,
-        LetDirective,
-        FormsModule,
-        BrowserAnimationsModule,
-        MCPServerDetailsComponent,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          en: require('./src/assets/i18n/en.json'),
-          de: require('./src/assets/i18n/de.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [MCPServerDetailsComponent],
       providers: [
         ...providePermissionService(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { mcpserver: { details: initialState } }
         }),
@@ -252,14 +236,27 @@ describe('MCPServerDetailsComponent', () => {
     const actions = await firstValueFrom(component.headerActions$)
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.EDIT')?.actionCallback?.()
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.CANCEL')?.actionCallback?.()
-    const details = component.formGroup.value
     actions.find((action) => action.labelKey === 'MCPSERVER_DETAILS.GENERAL.SAVE')?.actionCallback?.()
 
     expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.editButtonClicked())
     expect(store.dispatch).toHaveBeenCalledWith(
       MCPServerDetailsActions.cancelButtonClicked({ dirty: component.formGroup.dirty })
     )
-    expect(store.dispatch).toHaveBeenCalledWith(MCPServerDetailsActions.saveButtonClicked({ details }))
+    expect(store.dispatch).toHaveBeenCalledWith(
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          apiKey: '',
+          name: 'srv',
+          description: 'desc',
+          url: 'https://example.com',
+          authMode: AuthMode.ApiKey,
+          executionPolicy: ExecutionPolicy.AlwaysAsk,
+          external: true,
+          productName: undefined,
+          appId: undefined
+        }
+      })
+    )
   })
 
   it('should display item details in page header', async () => {
@@ -310,11 +307,22 @@ describe('MCPServerDetailsComponent', () => {
     })
     store.refreshState()
     fixture.detectChanges()
-    const details = { ...(baseMCPServerDetailsViewModel.details ?? createBaseDetails()), external: true }
     component.formGroup.patchValue(validServer)
     component.save()
     expect(store.dispatch).toHaveBeenCalledWith(
-      MCPServerDetailsActions.saveButtonClicked({ details: { ...details, ...validServer } })
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          apiKey: '',
+          name: 'srv',
+          description: 'desc',
+          url: 'https://example.com',
+          authMode: AuthMode.ApiKey,
+          executionPolicy: ExecutionPolicy.AlwaysAsk,
+          external: true,
+          productName: undefined,
+          appId: undefined
+        }
+      })
     )
   })
 
@@ -362,7 +370,17 @@ describe('MCPServerDetailsComponent', () => {
     component.save()
     expect(store.dispatch).toHaveBeenCalledWith(
       MCPServerDetailsActions.saveButtonClicked({
-        details: { ...details, external: true, ...validServer }
+        details: {
+          apiKey: '',
+          name: 'srv',
+          description: 'desc',
+          url: 'https://example.com',
+          authMode: AuthMode.Oauth,
+          executionPolicy: ExecutionPolicy.AlwaysAllow,
+          external: true,
+          productName: undefined,
+          appId: undefined
+        }
       })
     )
   })
@@ -508,5 +526,40 @@ describe('MCPServerDetailsComponent', () => {
     expect(component.formGroup.get('productName')?.value).toBe('onecx-crm')
     expect(component.formGroup.get('appId')?.value).toBe('crm-app')
     expect(component.formGroup.dirty).toBe(true)
+  })
+
+  it('should map null required and internal fields to undefined in the save payload', () => {
+    jest.spyOn(store, 'dispatch')
+    jest.spyOn(component.formGroup, 'invalid', 'get').mockReturnValue(false)
+
+    component.formGroup.patchValue({
+      name: null,
+      description: null,
+      url: null,
+      apiKey: null,
+      authMode: null,
+      executionPolicy: null,
+      external: false,
+      productName: null,
+      appId: null
+    })
+
+    component.save()
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      MCPServerDetailsActions.saveButtonClicked({
+        details: {
+          apiKey: undefined,
+          name: undefined,
+          description: undefined,
+          url: undefined,
+          authMode: undefined,
+          executionPolicy: undefined,
+          external: false,
+          productName: undefined,
+          appId: undefined
+        }
+      })
+    )
   })
 })

@@ -2,35 +2,19 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms'
-import { NoopAnimationsModule } from '@angular/platform-browser/animations'
+import { FormBuilder, FormGroup } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
 import { ofType } from '@ngrx/effects'
-import { Store, StoreModule } from '@ngrx/store'
+import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom } from 'rxjs'
 
 import { DialogService } from 'primeng/dynamicdialog'
-import { FloatLabelModule } from 'primeng/floatlabel'
-import { InputTextModule } from 'primeng/inputtext'
-import { TooltipModule } from 'primeng/tooltip'
 
-import {
-  AngularAcceleratorModule,
-  ColumnType,
-  providePortalDialogService,
-  RowListGridData
-} from '@onecx/angular-accelerator'
+import { ColumnType, providePortalDialogService, RowListGridData } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideUserServiceMock, UserServiceMock } from '@onecx/angular-integration-interface/mocks'
-import {
-  HAS_PERMISSION_CHECKER,
-  PermissionService,
-  PortalPageComponent,
-  TranslationConnectionService
-} from '@onecx/angular-utils'
+import { HAS_PERMISSION_CHECKER, PermissionService, TranslationConnectionService } from '@onecx/angular-utils'
 
 import { skillSearchActions } from './skill-search.actions'
 import { skillSearchColumns } from './skill-search.columns'
@@ -39,6 +23,8 @@ import { SkillSearchHarness } from './skill-search.harness'
 import { initialState } from './skill-search.reducers'
 import { selectSkillSearchViewModel } from './skill-search.selectors'
 import { SkillSearchViewModel } from './skill-search.viewmodel'
+import { TranslateService } from '@ngx-translate/core'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 describe('SkillSearchComponent', () => {
   const origAddEventListener = window.addEventListener
@@ -57,8 +43,8 @@ describe('SkillSearchComponent', () => {
     listeners.forEach((l) =>
       (l as (event: { data: unknown; stopImmediatePropagation: () => void; stopPropagation: () => void }) => void)({
         data: m,
-        stopImmediatePropagation: () => {}, // eslint-disable-line @typescript-eslint/no-empty-function
-        stopPropagation: () => {} // eslint-disable-line @typescript-eslint/no-empty-function
+        stopImmediatePropagation: () => undefined,
+        stopPropagation: () => undefined
       })
     )
   }
@@ -110,27 +96,16 @@ describe('SkillSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        SkillSearchComponent,
-        AngularAcceleratorModule,
-        PortalPageComponent,
-        LetDirective,
-        ReactiveFormsModule,
-        TooltipModule,
-        FloatLabelModule,
-        InputTextModule,
-        StoreModule.forRoot({}),
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en'),
-        NoopAnimationsModule
-      ],
+      imports: [SkillSearchComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         DialogService,
         PermissionService,
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         provideMockStore({
           initialState: { skill: { search: initialState } }
         }),
@@ -148,6 +123,9 @@ describe('SkillSearchComponent', () => {
         }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   beforeEach(async () => {
@@ -479,7 +457,6 @@ describe('SkillSearchComponent', () => {
     cases.forEach(({ method, action, payload }) => {
       it(`should dispatch ${action.type} when ${method} is called`, () => {
         jest.spyOn(store, 'dispatch')
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ;(component as any)[method](payload)
 
         expect(store.dispatch).toHaveBeenCalledWith(action(payload))

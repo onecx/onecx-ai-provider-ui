@@ -13,7 +13,7 @@ import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
 import { MultiSelectModule } from 'primeng/multiselect'
 import { SelectModule } from 'primeng/select'
-import { TabViewModule } from 'primeng/tabview'
+import { TabsModule } from 'primeng/tabs'
 import { TooltipModule } from 'primeng/tooltip'
 
 import { AngularAcceleratorModule, providePortalDialogService } from '@onecx/angular-accelerator'
@@ -33,7 +33,7 @@ import { routes } from './agent.routes'
     AgentDetailsComponent,
     AgentSearchComponent,
     FloatLabelModule,
-    TabViewModule,
+    TabsModule,
     SelectModule,
     MultiSelectModule,
     AutoCompleteModule,

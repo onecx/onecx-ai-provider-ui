@@ -133,7 +133,9 @@ export class AgentSearchComponent implements OnInit {
   }
 
   search(formValue: FormGroup) {
-    const searchCriteria = buildSearchCriteria(formValue.getRawValue(), this.calendars, { removeNullValues: true })
+    const searchCriteria = buildSearchCriteria(formValue.getRawValue(), this.calendars.toArray(), {
+      removeNullValues: true
+    })
     this.store.dispatch(agentSearchActions.searchButtonClicked({ searchCriteria }))
   }
 

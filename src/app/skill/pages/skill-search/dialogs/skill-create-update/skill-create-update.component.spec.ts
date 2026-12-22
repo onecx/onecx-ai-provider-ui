@@ -1,15 +1,15 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
 import { LetDirective } from '@ngrx/component'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { FloatLabelModule } from 'primeng/floatlabel'
 import { InputTextModule } from 'primeng/inputtext'
 import { distinctUntilChanged, skip, take, toArray } from 'rxjs'
 
 import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { Skill } from 'src/app/shared/generated'
 import { SkillCreateUpdateComponent } from './skill-create-update.component'
@@ -43,18 +43,21 @@ describe('SkillCreateUpdateComponent', () => {
         InputTextModule,
         FormsModule,
         LetDirective,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('../../../../../../assets/i18n/de.json'),
-          en: require('../../../../../../assets/i18n/en.json')
-        }).withDefaultLanguage('en')
+        ReactiveFormsModule
       ],
       providers: [
         provideHttpClientTesting(),
         BreadcrumbService,
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     fixture = TestBed.createComponent(SkillCreateUpdateComponent)
     component = fixture.componentInstance

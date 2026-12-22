@@ -312,7 +312,7 @@ export class AgentDetailsEffects {
           .pipe(
             switchMap((dialogResult) => {
               const name = dialogResult?.result?.trim()
-              if (!name || dialogResult.button === 'secondary') {
+              if (!dialogResult || !name || dialogResult.button === 'secondary') {
                 return of(agentDetailsActions.publishConfigurationVersionCancelled())
               }
               return of(agentDetailsActions.publishConfigurationVersionSubmitted({ agentId, name }))
@@ -514,7 +514,7 @@ export class AgentDetailsEffects {
             }
           )
           .pipe(
-            map((state): [DialogState<unknown>, Agent | undefined] => {
+            map((state): [DialogState<unknown> | null, Agent | undefined] => {
               return [state, itemToDelete]
             })
           )

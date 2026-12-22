@@ -110,7 +110,7 @@ describe('skillSearchReducer', () => {
     jest.spyOn(skillSearchCriteriasSchema, 'safeParse').mockReturnValue({
       success: true,
       data: { name: 'bar' }
-    })
+    } as any)
     const preState = { ...reducers.initialState, criteria: {}, searchLoadingIndicator: false }
     const action = routerNavigatedAction({
       payload: { routerState: { root: { queryParams: { name: 'bar' } } } } as any
@@ -125,7 +125,7 @@ describe('skillSearchReducer', () => {
     jest.spyOn(skillSearchCriteriasSchema, 'safeParse').mockReturnValue({
       success: false,
       error: new ZodError([])
-    })
+    } as any)
     const preState = { ...reducers.initialState, criteria: { name: 'bar' }, searchLoadingIndicator: true }
     const action = routerNavigatedAction({
       payload: { routerState: { root: { queryParams: { name: 'bar' } } } } as any

@@ -1,15 +1,11 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { LetDirective } from '@ngrx/component'
-import { TranslateTestingModule } from 'ngx-translate-testing'
-import { FloatLabelModule } from 'primeng/floatlabel'
-import { InputTextModule } from 'primeng/inputtext'
+import { TranslateService } from '@ngx-translate/core'
 import { distinctUntilChanged, skip, take, toArray } from 'rxjs'
 
-import { AngularAcceleratorModule, BreadcrumbService } from '@onecx/angular-accelerator'
+import { BreadcrumbService } from '@onecx/angular-accelerator'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { Tool } from 'src/app/shared/generated'
 import { McpserverCreateUpdateComponent } from './mcpserver-create-update.component'
@@ -36,26 +32,20 @@ describe('McpserverCreateUpdateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        McpserverCreateUpdateComponent,
-        AngularAcceleratorModule,
-        FloatLabelModule,
-        InputTextModule,
-        FormsModule,
-        LetDirective,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('../../../../../../assets/i18n/de.json'),
-          en: require('../../../../../../assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [McpserverCreateUpdateComponent],
       providers: [
         provideHttpClientTesting(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         BreadcrumbService,
         { provide: ActivatedRoute, useValue: mockActivatedRoute }
       ]
     }).compileComponents()
 
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
     fixture = TestBed.createComponent(McpserverCreateUpdateComponent)
     component = fixture.componentInstance
     fixture.detectChanges()
