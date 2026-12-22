@@ -31,6 +31,12 @@ app:
           technology: WEBCOMPONENTMODULE
           remoteName: onecx-ai-provider-ui
           tagName: ocx-ai-connector-component
+    slot:
+      enabled: true
+      specs:
+        onecx-ai-provider-application-selector:
+          name: onecx-ai-provider-application-selector
+          description: Select the application that owns an internal MCP server's permissions
     permission:
       enabled: true
       spec:
